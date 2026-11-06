@@ -165,3 +165,31 @@ body {
 .blog-prose em {
   color: rgba(255, 255, 255, 0.7);
 }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.float-card { animation: float 4s ease-in-out infinite; }
+.float-badge { animation: float 4s ease-in-out infinite; animation-delay: 1s; }
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.hero-glow { animation: pulse-glow 5s ease-in-out infinite; }
+
+@keyframes shimmer {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+.shimmer { animation: shimmer 2.5s ease-in-out infinite; }
+
+@keyframes draw-line {
+  from { stroke-dashoffset: 400; }
+  to { stroke-dashoffset: 0; }
+}
+.chart-line {
+  stroke-dasharray: 400;
+  animation: draw-line 2.5s ease-out forwards;
+}
