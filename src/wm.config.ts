@@ -30,7 +30,7 @@ export const FORMS = {
   /** Árajánlatkérő űrlap (/arajanlatkeres/, főoldal, szolgáltatásoldalak, árak) */
   ajanlatkeres: '01m8xx3wb9nzfy2bcjpntdw5e8',
   /** Kapcsolatfelvételi űrlap (/kapcsolat/, és tartalékként az időpontfoglalás oldalon) */
-  kapcsolat: '',
+  kapcsolat: '01m8xx3wb9nzfy2bcjpntdw5e8',
   /** Hírlevél-feliratkozás (blog, cikkek alja, lábléc) */
   hirlevel: '01m9bkqaw4wa6afapnm38t9ahb',
 } as const;
@@ -40,7 +40,7 @@ export const FORMS = {
  * client: az ügyfél azonosítója. service: előre kiválasztott szolgáltatás (opcionális).
  */
 export const BOOKING = {
-  client: '',
+  client: 'weboldalmegujitas',
   service: '',
 } as const;
 
@@ -89,11 +89,11 @@ export const FEATURES = {
    * A helyi (src/content/blog-local.ts) cikkek akkor is megmaradjanak, ha a platform blogja be van kapcsolva.
    * Azonos címnél (slug) a platform cikke nyer – így a régi cikk URL-je soha nem tűnik el.
    */
-  keepLocalPosts: false,
+  keepLocalPosts: true,
   /** Adatkezelési + süti tájékoztató a platformról (Pro csomag, WM_SITE kell). Ki: a saját szöveg látszik. */
   legalFromPlatform: false,
   /** „Építette és karbantartja: WeboldaltMost” sáv a lap alján */
-  creditBar: false,
+  creditBar: true,
   /** Alsó, mobilos „Díjmentes árajánlat” sáv */
   mobileCtaBar: true,
 } as const;

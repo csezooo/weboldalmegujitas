@@ -7,8 +7,14 @@
  * ============================================================================
  */
 
-/* ---------- Időpontfoglaló widget ---------- */
-.wmb-root {
+/* ---------- Időpontfoglaló widget ----------
+ * A platform stíluslapja (wm-booking.css) az oldal CSS-e UTÁN töltődik be, azonos erősséggel
+ * felülírná a sima .wmb-root szabályt – ezért erősebb szelektor kell (:root:root …).
+ * A változók a tárolóra ([data-wm-booking]) is rákerülnek, hogy a belső elemek örököljék.
+ */
+:root:root [data-wm-booking],
+:root:root [data-wm-booking] .wmb-root,
+:root:root .wmb-root.wmb-root {
   --bk-font: 'Poppins', sans-serif;
   --bk-accent: #ff4d2e;
   --bk-accent-hover: #e03a1d;
@@ -19,11 +25,18 @@
   --bk-border: #2a2a33;
   --bk-surface: #131318;
   --bk-soft: #1b1b22;
-  --bk-dark: #0b0b0f;
+  --bk-dark: #ff4d2e;
   --bk-dark-text: #ffffff;
   --bk-error: #f87171;
   --bk-radius: 12px;
   --bk-radius-lg: 18px;
+  /* a platform közös változói (újabb widget-verziók ezeket is olvassák) */
+  --wm-accent: #ff4d2e;
+  --wm-accent-hover: #e03a1d;
+  --wm-font: 'Poppins', sans-serif;
+  --wm-radius: 12px;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
 }
 
 /* ---------- Sütisáv ---------- */
@@ -99,30 +112,38 @@ html .wm-prose {
 .wm-prose .wm-faq-item { border-color: #2a2a33; }
 .wm-prose table th { color: #fff; }
 
-/* ---------- Űrlapok (nincs változó – osztályokra írunk, egy szinttel erősebben) ---------- */
-.site-form .wm-form { max-width: none; gap: 16px; }
+/* ---------- Űrlapok ----------
+ * A platform űrlap-stílusa (wm-form.css) az oldal CSS-e után töltődik be, ezért a mezőkre
+ * :root:root előtaggal, erősebben írunk (különben pl. a hosszú szöveg mező fehér maradna).
+ */
+.site-form .wm-form {
+  max-width: none; gap: 16px;
+  --wm-input-bg: #0b0b0f;
+  --wm-accent: #ff4d2e;
+  --wm-accent-hover: #e03a1d;
+  --wm-font: 'Poppins', sans-serif;
+}
 .site-form .wm-form label,
 .site-form .wm-form legend { color: #fff; font-weight: 500; font-size: 0.9rem; }
-.site-form .wm-form input:not([type='checkbox']):not([type='radio']),
-.site-form .wm-form textarea,
-.site-form .wm-form select {
+:root:root .site-form .wm-form :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
   background: #0b0b0f;
+  background-color: #0b0b0f;
   border: 1px solid #2a2a33;
   border-radius: 12px;
   color: #fff;
   padding: 13px 15px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.site-form .wm-form input::placeholder,
-.site-form .wm-form textarea::placeholder { color: #6b6b75; }
-.site-form .wm-form input:not([type='checkbox']):not([type='radio']):focus,
-.site-form .wm-form textarea:focus,
-.site-form .wm-form select:focus {
+:root:root .site-form .wm-form :is(input, textarea)::placeholder { color: #6b6b75; opacity: 1; }
+:root:root .site-form .wm-form textarea { min-height: 140px; resize: vertical; }
+:root:root .site-form .wm-form :is(input:not([type='checkbox']):not([type='radio']), textarea, select):focus {
   outline: none;
   border-color: #ff4d2e;
   box-shadow: 0 0 0 4px rgb(255 77 46 / 0.15);
 }
-.site-form .wm-form select option { background: #131318; }
+:root:root .site-form .wm-form select option { background: #131318; color: #fff; }
+/* böngésző automatikus kitöltése se tegye világossá a mezőt */
+:root:root .site-form .wm-form input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px #0b0b0f inset; -webkit-text-fill-color: #fff; caret-color: #fff; }
 .site-form .wm-form .wm-check { color: #c9c9d1; font-weight: 400; font-size: 0.875rem; }
 .site-form .wm-form .wm-check input { accent-color: #ff4d2e; margin-top: 3px; }
 .site-form .wm-form .wm-help { color: #a3a3ad; opacity: 1; }
@@ -170,3 +191,7 @@ html .wm-prose {
 
 /* ---------- Készítői sáv ---------- */
 :root { --wm-credit-color: #ffe500; }
+
+/* Foglaló a teljes tartalomszélességben (ne legyen összecsúszva) */
+.booking-host [data-wm-booking],
+.booking-host .wmb-root { width: 100%; max-width: none; }

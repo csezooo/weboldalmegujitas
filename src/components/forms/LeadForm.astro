@@ -27,9 +27,13 @@ const body = encodeURIComponent(kind === 'hirlevel' ? 'Szeretnék feliratkozni a
 ---
 
 {formId ? (
-  <div class:list={['site-form', inline && 'site-form--inline', className]} data-form-id={formId} data-form-kind={kind}>
-    <ContactForm formId={formId} submitLabel={submitLabel} />
-  </div>
+  <Fragment>
+    <div class:list={['site-form', inline && 'site-form--inline', className]} data-form-id={formId} data-form-kind={kind}>
+      <ContactForm formId={formId} submitLabel={submitLabel} />
+    </div>
+    {/* A Cloudflare Turnstile (spamvédelem) doboza sötét témában – a betöltő szkript előtt állítjuk be */}
+    <script is:inline>document.querySelectorAll('.site-form .cf-turnstile:not([data-theme])').forEach(function (el) { el.setAttribute('data-theme', 'dark'); });</script>
+  </Fragment>
 ) : (
   <div class:list={['rounded-2xl border border-dashed border-line bg-base/60 p-6', className]}>
     {import.meta.env.DEV && (

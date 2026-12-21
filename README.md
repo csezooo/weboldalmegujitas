@@ -13,7 +13,7 @@ npm run preview      # a kész build megnézése
 npm run check        # típusellenőrzés
 ```
 
-Node: 22.12 vagy újabb (`.nvmrc` / `.node-version`).
+Node: 22.23.4 vagy újabb (`.nvmrc` / `.node-version`).
 
 > **Képek – fontos:** az `npm run images` a JELENLEGI élő oldalról tölti le a képeket (logó, munkák, háttér, favicon).
 > Futtasd le **még az új oldal élesítése előtt**, utána commitold a `public/images` mappát. Ha valamelyik nem jön le,
@@ -100,7 +100,7 @@ platformé nyer – így a régi `/blog/honnan-tudod-hogy-elavult-a-weboldalad/`
 ## Élesítés
 
 **Cloudflare Pages:** Framework preset `Astro`, Build command `npm run build`, Output `dist`,
-környezeti változó `NODE_VERSION` = `22.12.0`. Custom domain: `weboldalmegujitas.hu` + `www` (a `www` → apex átirányítás
+környezeti változó `NODE_VERSION` = `22.23.5`. Custom domain: `weboldalmegujitas.hu` + `www` (a `www` → apex átirányítás
 a Cloudflare-ben, mert a canonical a `https://weboldalmegujitas.hu`). Fejlécek: `public/_headers`, átirányítások: `public/_redirects`.
 
 **Vercel (tartalék):** a `vercel.json` mindent beállít (framework, output, perjel, fejlécek, átirányítások).

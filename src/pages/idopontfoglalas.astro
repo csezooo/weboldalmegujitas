@@ -16,20 +16,19 @@ const service = BOOKING.service.trim() || undefined;
 
 <Layout title={P.seo.title} description={P.seo.description} path={path} breadcrumbs={crumbs} schema={[serviceNode({ path, name: 'Ingyenes online konzultáció', description: P.seo.description })]}>
   <PageHero eyebrow={P.hero.eyebrow} title={P.hero.title} highlight={P.hero.highlight} lead={P.hero.lead} breadcrumbs={crumbs} center />
-  <section class="py-20">
-    <div class="container-x grid items-start gap-10 lg:grid-cols-[1fr_2fr]">
-      <aside class="card p-7 lg:sticky lg:top-28" data-reveal>
-        <p class="text-lg font-semibold text-white">Mire számíthatsz?</p>
-        <ul class="mt-5 space-y-4">
-          {P.points.map((p) => <li class="flex items-start gap-3 text-sm text-white/85"><Icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />{p}</li>)}
-        </ul>
-        <p class="mt-6 border-t border-line pt-6 text-sm text-muted">Inkább írnál? <a href="/kapcsolat/" class="text-accent-soft hover:underline">Kapcsolat</a> · <a href="/arajanlatkeres/" class="text-accent-soft hover:underline">Árajánlatkérés</a></p>
-      </aside>
-      <div class="card min-h-[420px] p-4 sm:p-8" data-reveal style="--reveal-delay:100ms">
+  <section class="py-16 md:py-20">
+    <div class="container-x">
+      <!-- Mire számíthatsz? – vízszintes sáv a widget fölött -->
+      <ul class="grid gap-3 rounded-2xl border border-line bg-surface/60 p-5 sm:grid-cols-2 md:p-6 lg:grid-cols-4" data-reveal>
+        {P.points.map((p) => <li class="flex items-center gap-2.5 text-sm text-white/85"><Icon name="check-circle" class="h-4 w-4 shrink-0 text-accent" />{p}</li>)}
+      </ul>
+
+      <!-- Foglaló – teljes szélességben, keret nélkül (a widget saját kártyákat rajzol) -->
+      <div class="booking-host mt-10" data-reveal style="--reveal-delay:100ms">
         {client ? (
           <BookingWidget client={client} service={service} lang="hu" />
         ) : (
-          <div>
+          <div class="card mx-auto max-w-2xl p-6 sm:p-8">
             {import.meta.env.DEV && <p class="mb-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">Fejlesztői jelzés: a foglaló widget azonosítója (BOOKING.client) üres – src/wm.config.ts.</p>}
             <p class="text-lg font-semibold text-white">Kérj időpontot üzenetben</p>
             <p class="mt-1 mb-6 text-sm text-muted">Írd meg, mikor érsz rá, és visszaigazoljuk az időpontot.</p>
@@ -37,6 +36,7 @@ const service = BOOKING.service.trim() || undefined;
           </div>
         )}
       </div>
+      <p class="mt-8 text-center text-sm text-muted">Inkább írnál? <a href="/kapcsolat/" class="text-accent-soft hover:underline">Kapcsolat</a> · <a href="/arajanlatkeres/" class="text-accent-soft hover:underline">Árajánlatkérés</a></p>
     </div>
   </section>
 </Layout>
