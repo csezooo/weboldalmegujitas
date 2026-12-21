@@ -1,0 +1,133 @@
+---
+/**
+ * Elavult webshop makett (kódból rajzolva) a „Jelek, hogy a webshopod megújításra szorul” blokkhoz.
+ * data-sign="0..5" = a services.ts → webshop-megujitas → signs elemeinek sorrendje.
+ */
+const cards = [
+  { loaded: true, name: 'Lenvászon ruha', price: '18 900 Ft', tone: '#e9d8c4' },
+  { loaded: true, name: 'Kötött kardigán', price: '14 500 Ft', tone: '#c9d3c0' },
+  { loaded: false }, { loaded: false }, { loaded: false }, { loaded: false },
+];
+---
+
+<div class="shm absolute inset-0" aria-hidden="true">
+  <!-- Fejléc -->
+  <div class="shm-head absolute inset-x-0 top-0 flex items-center gap-[2cqw] px-[2.6cqw]">
+    <span class="shm-logo">KOVÁCS<b>BOLT</b></span>
+    <span class="hidden gap-[1.6cqw] sm:flex"><span>Női</span><span>Férfi</span><span>Akciók</span><span>Rólunk</span></span>
+    <span class="shm-search ml-auto flex h-[3.4cqw] w-[24%] items-center px-[1cqw]">Keresés…</span>
+    <span class="shm-cart relative flex h-[3.6cqw] w-[3.6cqw] items-center justify-center rounded-full" data-sign="0">
+      🛒<b class="shm-cart-badge absolute -top-[0.6cqw] -right-[0.6cqw]">3</b>
+      <span class="sx-pin" style="left:-55%;top:50%">1</span>
+      <span class="sx-tip top-full right-0 mt-[1cqw]">3 termék a kosárban – rendelés nincs</span>
+    </span>
+  </div>
+
+  <!-- Kategórialista -->
+  <div class="shm-panel absolute top-[13%] left-[2.6%] h-[46%] w-[55%] p-[1.4cqw]" data-sign="3">
+    <div class="flex items-center justify-between">
+      <p class="shm-h">Női ruhák <span class="opacity-50">(248)</span></p>
+      <span class="shm-slow flex items-center gap-[0.6cqw] rounded-full px-[0.9cqw] py-[0.35cqw]"><span class="shm-spin h-[1.3cqw] w-[1.3cqw] rounded-full"></span>7,2 mp</span>
+    </div>
+    <div class="mt-[1cqw] grid h-[78%] grid-cols-3 gap-[1cqw]">
+      {cards.map((c) => c.loaded ? (
+        <div class="flex flex-col"><div class="flex-1 rounded-[0.5cqw]" style={`background:${c.tone}`}></div><p class="mt-[0.4cqw] truncate font-semibold">{c.name}</p><p class="opacity-60">{c.price}</p></div>
+      ) : (
+        <div class="flex flex-col"><div class="shm-skel flex flex-1 items-center justify-center rounded-[0.5cqw]"><span class="shm-spin shm-spin-dark h-[2cqw] w-[2cqw] rounded-full"></span></div><div class="shm-skel mt-[0.5cqw] h-[1cqw] w-[80%] rounded"></div><div class="shm-skel mt-[0.3cqw] h-[1cqw] w-[45%] rounded"></div></div>
+      ))}
+    </div>
+    <span class="sx-pin">4</span>
+    <span class="sx-tip top-full left-[3%] mt-[0.8cqw]">A lista 7 másodpercig tölt</span>
+  </div>
+
+  <!-- Termékoldal -->
+  <div class="shm-panel absolute top-[13%] left-[60%] h-[46%] w-[18%] p-[1.2cqw]" data-sign="1">
+    <div class="shm-noimg flex h-[48%] items-center justify-center rounded-[0.5cqw]">🖼 nincs kép</div>
+    <p class="mt-[0.8cqw] font-semibold">Termék #4471</p>
+    <p class="opacity-60">Ár: érdeklődjön</p>
+    <p class="mt-[0.4cqw] text-[0.95cqw] italic opacity-50">Leírás hamarosan…</p>
+    <span class="shm-tiny-btn mt-[0.6cqw] inline-block">kosárba</span>
+    <span class="sx-pin">2</span>
+    <span class="sx-tip top-full left-0 mt-[0.8cqw]">Nincs kép, ár, leírás</span>
+  </div>
+
+  <!-- Google -->
+  <div class="shm-panel absolute top-[64%] left-[2.6%] h-[31%] w-[38%] p-[1.2cqw]" data-sign="4">
+    <div class="flex items-center gap-[1cqw]">
+      <span class="shm-g">G</span>
+      <span class="shm-search flex h-[3cqw] flex-1 items-center px-[1cqw]">lenvászon ruha</span>
+    </div>
+    <div class="mt-[1cqw] space-y-[0.7cqw]">
+      <div class="flex items-center gap-[0.6cqw]"><span class="shm-res-dot"></span><span class="shm-line w-[70%]"></span></div>
+      <div class="flex items-center gap-[0.6cqw]"><span class="shm-res-dot"></span><span class="shm-line w-[58%]"></span></div>
+      <p class="shm-red font-semibold">✕ kovacsbolt.hu – nincs a találatok között</p>
+    </div>
+    <span class="sx-pin">5</span>
+    <span class="sx-tip bottom-full left-[3%] mb-[0.8cqw]">A Google nem mutatja a termékeidet</span>
+  </div>
+
+  <!-- Admin: termékfeltöltés -->
+  <div class="shm-admin absolute top-[64%] left-[43.5%] h-[31%] w-[33%]" data-sign="5">
+    <div class="shm-admin-h flex items-center justify-between px-[1cqw] py-[0.5cqw]"><span>Új termék hozzáadása</span><span>✕</span></div>
+    <div class="space-y-[0.55cqw] p-[1cqw]">
+      {['Név *', 'SKU *', 'Variációk (méret × szín) *', 'Szállítási osztály *'].map((f) => (
+        <div class="flex items-center gap-[0.8cqw]"><span class="w-[48%] truncate">{f}</span><span class="shm-field h-[1.5cqw] flex-1"></span></div>
+      ))}
+      <p class="shm-red">23 kötelező mező · mentés sikertelen</p>
+    </div>
+    <span class="sx-pin">6</span>
+    <span class="sx-tip bottom-full left-[3%] mb-[0.8cqw]">Egy új termék órákig tart</span>
+  </div>
+
+  <!-- Telefon: pénztár -->
+  <div class="shm-phone absolute top-[13%] left-[80.5%] h-[82%] w-[16.5%]" data-sign="2">
+    <div class="shm-phone-in absolute inset-[0.5cqw] overflow-hidden rounded-[1.1cqw] p-[0.8cqw]">
+      <p class="font-semibold">Pénztár <span class="opacity-50">(1/5)</span></p>
+      <div class="mt-[0.5cqw] grid grid-cols-3 gap-[0.35cqw]">
+        {Array.from({ length: 15 }).map(() => <span class="shm-field h-[1.2cqw]"></span>)}
+      </div>
+      <p class="mt-[0.8cqw] text-[0.8cqw] font-semibold">Számlázási adatok</p>
+      <div class="mt-[0.4cqw] grid grid-cols-3 gap-[0.35cqw]">
+        {Array.from({ length: 12 }).map(() => <span class="shm-field h-[1.2cqw]"></span>)}
+      </div>
+      <p class="mt-[0.8cqw] text-[0.8cqw] font-semibold">Szállítás</p>
+      <div class="mt-[0.4cqw] space-y-[0.35cqw]">
+        {['GLS futár', 'Foxpost', 'Személyes átvétel'].map((t) => <p class="flex items-center gap-[0.4cqw] text-[0.75cqw]"><span class="h-[0.9cqw] w-[0.9cqw] rounded-full border border-[#b9b4ae]"></span>{t}</p>)}
+      </div>
+      <p class="mt-[0.6cqw] text-[0.75cqw] opacity-60">Elfogadom az ÁSZF-et, az adatkezelést, a hírlevelet és a…</p>
+      <span class="shm-tiny-btn absolute -right-[1cqw] bottom-[0.8cqw]">TOVÁBB A 2. LÉPÉSRE</span>
+    </div>
+    <span class="sx-pin">3</span>
+    <span class="sx-tip top-[40%] right-[104%]">Apró mezők, 5 lépéses pénztár</span>
+  </div>
+</div>
+
+<style>
+  .shm { background: #f6f4f1; color: #2b2b2b; font: 400 1.18cqw/1.35 Poppins, system-ui, sans-serif; }
+  .shm-head { height: 9%; background: #fff; border-bottom: 1px solid #e5e1dc; }
+  .shm-logo { font-weight: 300; letter-spacing: 0.08em; font-size: 1.6cqw; }
+  .shm-logo b { font-weight: 800; }
+  .shm-search { background: #f1efec; border: 1px solid #ddd8d2; border-radius: 99px; color: #8a847d; }
+  .shm-cart { position: relative; background: #f1efec; font-size: 1.6cqw; }
+  .shm-cart-badge { background: #d63638; color: #fff; font-size: 0.95cqw; border-radius: 99px; min-width: 1.8cqw; text-align: center; padding: 0 0.4cqw; }
+  .shm-panel { background: #fff; border: 1px solid #e5e1dc; border-radius: 1cqw; }
+  .shm-h { font-weight: 700; font-size: 1.5cqw; }
+  .shm-slow { background: #1d2327; color: #fff; }
+  .shm-spin { border: 0.28cqw solid rgb(255 255 255 / 0.25); border-top-color: #ff8b6b; animation: shm-rot 0.9s linear infinite; }
+  .shm-spin-dark { border-color: rgb(0 0 0 / 0.08); border-top-color: #b5aea6; }
+  @keyframes shm-rot { to { transform: rotate(360deg); } }
+  .shm-skel { background: linear-gradient(90deg, #eeebe7 0%, #f7f5f2 50%, #eeebe7 100%); background-size: 200% 100%; animation: shm-shim 1.6s linear infinite; }
+  @keyframes shm-shim { to { background-position: -200% 0; } }
+  .shm-noimg { background: #ecebea; color: #9a958f; border: 1px dashed #c9c4be; }
+  .shm-tiny-btn { background: #8a8a8a; color: #fff; font-size: 0.8cqw; padding: 0.25cqw 0.7cqw; border-radius: 0.3cqw; white-space: nowrap; }
+  .shm-g { font-weight: 800; font-size: 2cqw; background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .shm-res-dot { width: 1.2cqw; height: 1.2cqw; border-radius: 99px; background: #d7dbe0; }
+  .shm-line { height: 0.8cqw; border-radius: 99px; background: #e3e6ea; }
+  .shm-red { color: #d63638; }
+  .shm-admin { background: #fff; border: 1px solid #c3c4c7; border-radius: 0.6cqw; box-shadow: 0 1.5cqw 3cqw -1.5cqw rgb(0 0 0 / 0.35); }
+  .shm-admin-h { background: #1d2327; color: #fff; border-radius: 0.6cqw 0.6cqw 0 0; font-weight: 600; }
+  .shm-field { border: 1px solid #b9b4ae; border-radius: 0.2cqw; background: #fff; }
+  .shm-phone { background: #0b0b0f; border-radius: 1.8cqw; box-shadow: 0 2cqw 4cqw -1.5cqw rgb(0 0 0 / 0.55); }
+  .shm-phone-in { background: #fff; font-size: 0.95cqw; }
+  @media (prefers-reduced-motion: reduce) { .shm-spin, .shm-skel { animation: none; } }
+</style>

@@ -1,0 +1,50 @@
+/**
+ * JOGI SZÖVEG – a saját, kézzel karbantartott változat.
+ * A szöveg elé az oldal a kapcsolattartási email-címet írja ki (src/content/site.ts).
+ * A <h2 id="…"> címsorokból automatikusan készül a bal oldali tartalomjegyzék.
+ * FONTOS: jogi szöveg – módosítás előtt érdemes szakemberrel egyeztetni.
+ */
+export const ASZF = `
+<p>a weboldalmegujitas.hu néven elérhető weboldal (továbbiakban „Weboldal") általános szerződési feltételeiről.</p>
+<h2 id="altalanos">Általános szabályok</h2>
+<p>Jelen Általános Szerződési Feltételek (továbbiakban „ÁSZF") tartalmazzák a Vállalkozó, mint jogtulajdonos által üzemeltetett Weboldal használatára vonatkozó szolgáltatási és szerződési feltételeket. Eltérő írásos megállapodás hiányában a jelen ÁSZF vonatkozik a Weboldalon a Vállalkozó által tett ajánlatokra, az általa teljesített szolgáltatásokra.</p>
+<p>A szerződés a felek között akkor jön létre, amikor egy Látogató a Vállalkozó bármely szolgáltatására feliratkozik, jelentkezik, vagy megrendeli azt. Ezen szerződés attól a pillanattól kezdve érvényes a felekre, hogy a Látogató a Weboldalon adatait kitölti és elküldi jelentkezését — ezzel a látogató Megrendelővé válik (továbbiakban „Jelentkező", „Megrendelő" vagy „Ügyfél") —, amelyre a távollévők között megkötött szerződés (17/1999. (II. 5.) Korm. rendelet) szabályai vonatkoznak. A Megrendelő a jelentkezés elküldésével tudomásul veszi és elfogadja az itt leírt Általános Szerződési Feltételeket.</p>
+<p>Alaposan olvassa el a feltételeket! Kérjük, hogy csak akkor vegye igénybe szolgáltatásainkat, amennyiben ezen ÁSZF minden pontjával egyetért, és kötelező érvényűnek tekinti magára nézve. A szerződéskötés nyelve magyar, a megkötött szerződés nem minősül írásba foglalt szerződésnek. Jelen dokumentum nem kerül iktatásra, kizárólag elektronikus formában kerül megkötésre.</p>
+<h2 id="hatalya">1. Az ÁSZF hatálya</h2>
+<p>Az ÁSZF hatálya kiterjed minden olyan, a Vállalkozó által kötött szerződésre, árajánlatra, megállapodásra, megbízásra, megrendelésre vagy meghatalmazásra, mely alapján a Vállalkozó ellenszolgáltatás fejében vállalkozói tevékenységet végez, vagy bármilyen más egyéb szolgáltatást nyújt a Megrendelő vagy harmadik fél részére.</p>
+<h2 id="fogalmak">2. Fogalom-meghatározások</h2>
+<p>A Felek egyedi szerződéseibe foglalt ellenkező tartalmú megállapodás hiányában a Felek jogviszonyában az alábbi fogalmak a következő jelentésekkel bírnak:</p>
+<p><strong>Szerződés:</strong> A Megrendelő és a Vállalkozó közötti jogviszonyt létrehozó okirat. Szerződésnek minősül a Felek által aláírt vállalkozási szerződés, az elfogadott árajánlat, írásbeli vagy szóbeli megrendelés, valamint a munkalap is.</p>
+<p><strong>Megrendelő:</strong> Az ÁSZF hatálya alá tartozó szerződő partner vagy ügyfél, akinek a részére, vagy megbízásából a Vállalkozó, vagy alvállalkozója munkát végez, értékesít, vagy szolgáltatást nyújt.</p>
+<p><strong>Vállalkozó:</strong> a Weboldal üzemeltetője (elérhetőség: info@weboldalmegujitas.hu).</p>
+<p><strong>Felek:</strong> A Megrendelő és a Vállalkozó együttes említésük esetén.</p>
+<p><strong>Szoftver:</strong> a Vállalkozó által üzemeltetett WeboldaltMost platform (app.weboldaltmost.hu), illetve egyes szolgáltatások esetén a HighLevel Inc. által létrehozott, GoHighLevel néven ismert szoftver – számítógépen futó, utasításokból álló programok és adatok összessége, amelyet a Vállalkozó egyes szolgáltatásai (pl. kapcsolatfelvételi űrlap, időpontfoglalás) nyújtásához használ.</p>
+<h2 id="alapveto">3. Alapvető rendelkezések</h2>
+<p>A jelen ÁSZF-ben nem szabályozott kérdésekre, valamint jelen Szabályzat értelmezésére a magyar jog az irányadó, különös tekintettel a Polgári Törvénykönyvről szóló 2013. évi V. törvény („Ptk.") és az elektronikus kereskedelmi szolgáltatások, valamint az információs társadalommal összefüggő szolgáltatások egyes kérdéseiről szóló 2001. évi CVIII. törvény ide vonatkozó rendelkezései. A vonatkozó jogszabályok kötelező rendelkezései a felekre külön kikötés nélkül is irányadók.</p>
+<p>Ezen Általános Szerződési Feltételek hatálya visszavonásig, vagy újabb módosításig érvényes.</p>
+<p>A Weboldal tartalmát és az azon keresztül megvásárolható szolgáltatásokat, termékeket és a szolgáltatás során megvásárolható, vagy írásos és szóban elhangzó információkat és anyagokat szerzői jogok védik. Kijelentjük, hogy a Vállalkozó birtokolja a fent említett információkat és anyagokat. A Weboldal oldalainak tartalmát és a kialakítását nemzetközi és magyar törvények védik. Tilos a Vállalkozótól származó információk, cikkek, megjelenések, bármely anyagok árusítása, bármilyen formában történő megváltoztatása és ismételt megjelentetése.</p>
+<p>Amennyiben weblapunk tartalmát harmadik személy honlapján bizonyíthatóan azonos vagy hasonló formában észleljük, másolt oldalanként 200 000 Ft/hónap összegű kötbért számlázunk a jogtalan felhasználónak. Másolt oldalnak minősül az is, ha az átvétel a teljes oldaltartalom 20%-ánál nagyobb mértékben tartalmazza a nem engedélyezetten átvett tartalmakat.</p>
+<p>Az adatvédelmi tájékoztatónk elérhető és letölthető a Weboldalon.</p>
+<h2 id="egyuttmukodes">4. Együttműködés</h2>
+<p>A szerződő Felek a szerződés teljesítése érdekében szoros és közvetlen kapcsolat formájában működnek együtt. Ennek érdekében kölcsönösen és haladék nélkül hozzák egymás tudomására mindazon tényeket, körülményeket és értesüléseket, melyek a szerződésszerű teljesítést lassítják, akadályozzák, vagy veszélyeztetik, és azok elhárítására az adott helyzetben tőlük elvárható intézkedéseket megteszik.</p>
+<p>A Vállalkozó a Megrendelővel együttműködve, a Megrendelőt folyamatosan tájékoztatva hozza létre és végzi a megrendelt szolgáltatásokat. A Vállalkozó köteles minden szolgáltatást érintő, a Megrendelő online megjelenését befolyásoló módosításról tájékoztatni a Megrendelőt a szerződés időtartama alatt.</p>
+<p>A szerződő Felek esetleges vitáikat elsősorban tárgyalásos úton kísérlik meg rendezni. Jogvita esetére a Felperes által választott bíróság kizárólagos illetékességét kötik ki.</p>
+<h2 id="dijelszamolas">5. A vállalkozói díj elszámolása</h2>
+<p>A vállalkozói díj kifizetése történhet készpénzben vagy banki átutalással, alapesetben 8 munkanapos fizetési határidővel.</p>
+<p>A Vállalkozó köteles a számlát vagy díjbekérőt a fizetési esedékesség előtt legalább 7 nappal megküldeni a Megrendelő részére. A Megrendelő köteles a számla vagy díjbekérő összegét legkésőbb a fizetési határidő napjáig kiegyenlíteni.</p>
+<h2 id="elallasi-jog">6. Elállási jog</h2>
+<p>Amennyiben a Megrendelő a fogyasztóvédelmi jogszabályok szerinti fogyasztónak minősül, a 45/2014. (II. 26.) Korm. rendelet alapján a szerződéskötéstől számított 14 napon belül indoklás nélkül elállhat a szerződéstől. Amennyiben a Vállalkozó a szolgáltatás nyújtását a Megrendelő kifejezett kérésére és beleegyezésével az elállási határidő lejárta előtt megkezdi, a Megrendelő tudomásul veszi, hogy elállási jogát elveszti, amint a szolgáltatás teljesítése megtörtént.</p>
+<h2 id="tartalmak">7. Tartalmak tulajdonjoga</h2>
+<p>A Megrendelő elfogadja, hogy a Vállalkozó módosíthatja a meglévő tartalmakat a Megrendelő javára. A Megrendelő által biztosított tartalmak a Megrendelő tulajdonát képezik. A Vállalkozó jogosult azok technikai, szerkezeti vagy formai módosítására a weboldal működése és megjelenése érdekében. A Vállalkozó által létrehozott, módosított tartalmak a Megrendelő tulajdonát képezik.</p>
+<h2 id="tulajdonosi-info">8. Tulajdonosi információ és anyagok használata</h2>
+<p>Mindkét fél által a másik félnek közölt információt bizalmas és tulajdonosi jogként kell kezelni. A Felek egyetértenek abban, hogy minden Tulajdonosi Információt szigorúan bizalomban kell tartaniuk.</p>
+<p><strong>Licenc:</strong> a Felek vállalják, hogy nem hoznak nyilvánosságra semmilyen Tulajdonosi Információt a másik Fél kifejezett engedélye nélkül.</p>
+<p><strong>Portfólió közzététele:</strong> a Megrendelő elfogadja, hogy a Vállalkozónak joga van a jelen Szerződés alapján létrehozott anyagokat felhasználni a saját portfóliójához. Mielőtt a Vállalkozó portfóliójában megjelenítené a Megrendelő weboldalán megjelenített anyagokat, írásban kér engedélyt a Megrendelőtől.</p>
+<p><strong>Referencia megjelölés és logó elhelyezése:</strong>a Megrendelő tudomásul veszi és hozzájárul ahhoz, hogy a Vállalkozó az általa készített weboldalon, annak láblécében vagy más, nem zavaró módon, a Vállalkozóra utaló megjelölést (különösen logót, márkanevet vagy „készítette" feliratot) elhelyezzen. A megjelölés eltávolítására kizárólag külön írásbeli megállapodás alapján, egyedi díjazás ellenében kerülhet sor.</p>
+<p><strong>Rendszerek adatkezelése:</strong> a Megrendelő tudomásul veszi, hogy a Szoftver-fiókjában és egyéb adatkezelő rendszerben rögzített adatok (pl. ügyféladatok, űrlapkitöltések, üzenetek) a Megrendelő adatkezelése alatt állnak. A Vállalkozó a Szoftverhez való hozzáférés biztosítása során adatfeldolgozóként jár el, és az adatokat kizárólag a szolgáltatás nyújtása érdekében kezeli. A Megrendelő felelős az adatok jogszerű kezeléséért és a szükséges hozzájárulások, adatvédelmi nyilatkozatok biztosításáért.</p>
+<h2 id="felelosseg">9. A felelősség korlátozása</h2>
+<p>A Vállalkozó nem felelős olyan hibákért, amelyek a Megrendelő által a Vállalkozónak szállított hibás vagy hiányos információk eredményeként merülnek fel. A Vállalkozó nem felel semmilyen mellék-, következményes, közvetett vagy különleges károkért, sem a nyereségvesztésért, sem az üzleti működés megszakadásáért, amelyek a szolgáltatás Megrendelő kérése szerinti teljesítéséből erednek vagy azok eredményeként keletkeztek.</p>
+<p>A Megrendelő beleegyezik abba, hogy amennyiben veszteség éri a Vállalkozó hibás teljesítése miatt, a Megrendelő egyetlen kártérítési lehetősége a szolgáltatásért fizetett, adott időszakra vonatkozó összeg visszaigénylése.</p>
+<p>A Felek megértik és egyetértenek azzal, hogy a Szerződés értelmezése és végrehajtása Magyarország törvényei szerint történik. A Felek egyetértenek abban, hogy az eljárások megfelelő helyszíne Magyarország bíróságai lesznek.</p>
+<p>Budapest, 2026.08.01.</p>
+`;

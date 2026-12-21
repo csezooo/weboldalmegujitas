@@ -1,0 +1,21 @@
+# Cloudflare Pages – HTTP fejlécek (Vercelen a vercel.json ugyanezt állítja)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# FONTOS: ne tiltsd az iframe-be ágyazást (X-Frame-Options / frame-ancestors),
+# mert a WeboldaltMost panel előnézete és megjegyzés módja iframe-ben nyitja meg az oldalt.
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/megerosites/*
+  X-Robots-Tag: noindex
+
+/blog/elonezet/*
+  X-Robots-Tag: noindex

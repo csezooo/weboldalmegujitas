@@ -1,108 +1,194 @@
 ---
+/**
+ * KÖZÖS LAYOUT – minden oldal ezt használja.
+ * SEO: title, leírás, canonical, robots, Open Graph, Twitter, schema.org @graph, ellenőrző kódok.
+ * WeboldaltMost: mérés (+ sütisáv, chat, popupok), panel-előnézet, készítői sáv.
+ */
 import '../styles/global.css';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import CookieConsent from '../components/CookieConsent.astro';
+import '../styles/wm-widgets.css';
+import Analytics from '@weboldaltmost/astro-kit/Analytics.astro';
+import FeedbackBridge from '@weboldaltmost/astro-kit/FeedbackBridge.astro';
+import CreditBar from '@weboldaltmost/astro-kit/CreditBar.astro';
+import Header from '../components/layout/Header.astro';
+import Footer, { type FooterCta } from '../components/layout/Footer.astro';
+import MobileCta from '../components/layout/MobileCta.astro';
+import LocalTracking from '../components/layout/LocalTracking.astro';
+import { SITE } from '../content/site';
+import { WM_SITE, hasPlatform, hasLocalTracking, FEATURES, VERIFICATION, FORM_SUCCESS_REDIRECT } from '../wm.config';
+import { abs, graph, organizationNode, websiteNode, webPageNode, breadcrumbNode, type Crumb } from '../lib/seo';
 
 interface Props {
-  title?: string;
-  description?: string;
+  /** Az oldal címe – a végére automatikusan kerül: „| Weboldalmegújítás” (ha belefér a 65 karakterbe) */
+  title: string;
+  description: string;
+  /** Canonical útvonal (alapból az aktuális) */
+  path?: string;
+  /** Megosztási kép (útvonal vagy teljes URL) */
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  /** 404 oldal: a mérés is jelzi a hibás linket */
+  notFound?: boolean;
+  ogType?: 'website' | 'article';
+  /** schema.org WebPage típusa (WebPage, AboutPage, ContactPage, CollectionPage, FAQPage …) */
+  pageType?: string;
+  /** Morzsamenü (a Főoldal automatikusan elé kerül) – schemába is */
+  breadcrumbs?: Crumb[];
+  /** Az oldal saját schema elemei (Service, FAQPage …) */
+  schema?: Record<string, unknown>[];
+  /** 'minimal': csak Organization + WebSite (a blog a saját schemáját a BlogSeo-val írja) */
+  schemaMode?: 'full' | 'minimal';
+  bodyClass?: string;
+  dateModified?: string;
+  /** Az oldal alján (a láblécben) lévő narancs CTA sáv szövege – alapból az általános szöveg */
+  cta?: FooterCta;
 }
 
 const {
-  title = 'Weboldal megújítás | Modern weboldal, ami ügyfeleket hoz',
-  description = 'Meglévő weboldalakat újítjuk meg, és alakítunk át gyors, modern és ügyfeleket hozó oldallá.',
+  title,
+  description,
+  path = Astro.url.pathname,
+  image = SITE.ogImage,
+  imageAlt = SITE.name,
+  noindex = false,
+  notFound = false,
+  ogType = 'website',
+  pageType = 'WebPage',
+  breadcrumbs = [],
+  schema = [],
+  schemaMode = 'full',
+  bodyClass,
+  dateModified,
+  cta,
 } = Astro.props;
 
-const GTM_ID = 'GTM-WZXFPR96';
+const normalizedPath = path === '/' ? '/' : path.replace(/\/?$/, '/');
+const canonical = abs(normalizedPath);
+// A márkanév csak akkor kerül a cím végére, ha így is belefér a Google által mutatott ~65 karakterbe
+const fullTitle = title.includes(SITE.titleSuffix) || title.length + SITE.titleSuffix.length + 3 > 65 ? title : `${title} | ${SITE.titleSuffix}`;
+const ogImage = abs(image);
+const robots = noindex || notFound ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const nodes =
+  schemaMode === 'minimal'
+    ? [organizationNode(), websiteNode()]
+    : [
+        organizationNode(),
+        websiteNode(),
+        webPageNode({ path: normalizedPath, title: fullTitle, description, type: pageType, image, hasBreadcrumb: breadcrumbs.length > 0, dateModified }),
+        ...(breadcrumbs.length ? [breadcrumbNode(normalizedPath, breadcrumbs)] : []),
+        ...schema,
+      ];
 ---
 
 <!doctype html>
-<html lang="hu">
-	<head>
-		<meta charset="utf-8" />
-    <script define:vars={{ GTM_ID }}>
-      window.dataLayer = window.dataLayer || [];
-    </script>
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.png" />
-		<meta name="generator" content={Astro.generator} />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-		<title>{title}</title>
-		<script type="application/ld+json" set:html={JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "Weboldalmegújítás",
-  "alternateName": "weboldalmegujitas.hu",
-  "url": "https://weboldalmegujitas.hu",
-  "email": "info@weboldalmegujitas.hu",
-  "description": "Weboldal-megújítási szolgáltatás magyar vállalkozásoknak — elavult weboldalak modern, gyors és ügyfeleket hozó weboldallá alakítása.",
-  "image": "https://weboldalmegujitas.hu/og-image.jpg",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Budapest",
-    "addressCountry": "HU"
-  },
-  "areaServed": {
-    "@type": "Country",
-    "name": "Magyarország"
-  },
-  "priceRange": "150 000 Ft - 300 000 Ft",
-  "sameAs": [
-    "https://www.facebook.com/weboldalmegujitas.hu"
-  ],
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "Szolgáltatások",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Weboldal megújítás",
-          "description": "Elavult weboldalak modern, gyors és keresőoptimalizált weboldallá alakítása."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Weboldal karbantartás",
-          "description": "Folyamatos frissítés, biztonsági mentés és hibajavítás a weboldal élesítése után."
-        }
-      }
-    ]
-  }
-})} />
-		<meta name="description" content={description} />
-	</head>
-	<body class="bg-base text-white antialiased">
-    <noscript>
-      <iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-		<Header />
-		<main>
-			<slot />
-		</main>
-		<Footer />
-		<CookieConsent />
-	</body>
-</html>
+<html lang="hu" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="author" content={SITE.name} />
+    <meta name="generator" content={Astro.generator} />
 
-<script>
-  const revealEls = document.querySelectorAll('[data-reveal]');
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.15 }
-  );
-  revealEls.forEach((el) => observer.observe(el));
-</script>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" hreflang="hu" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} – Blog`} href="/blog/rss.xml" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {image === SITE.ogImage && <meta property="og:image:width" content="1200" />}
+    {image === SITE.ogImage && <meta property="og:image:height" content="630" />}
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {VERIFICATION.google && <meta name="google-site-verification" content={VERIFICATION.google} />}
+    {VERIFICATION.bing && <meta name="msvalidate.01" content={VERIFICATION.bing} />}
+    {VERIFICATION.facebook && <meta name="facebook-domain-verification" content={VERIFICATION.facebook} />}
+
+    <script type="application/ld+json" set:html={graph(nodes)} />
+
+    <script is:inline>document.documentElement.classList.remove('no-js');</script>
+
+    <!-- WeboldaltMost mérés + (ha a panelen be van kapcsolva) sütisáv, chat, popupok -->
+    {hasPlatform && <Analytics site={WM_SITE} notFound={notFound} />}
+
+    <!-- Az oldalak (pl. blog) saját head-elemei -->
+    <slot name="head" />
+  </head>
+  <body class:list={['min-h-screen overflow-x-clip', bodyClass]} data-form-redirect={FORM_SUCCESS_REDIRECT || undefined}>
+    <a href="#tartalom" class="sr-only z-[100] rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4">Ugrás a tartalomhoz</a>
+    <Header />
+    <main id="tartalom">
+      <slot />
+    </main>
+    <Footer cta={cta} />
+
+    {FEATURES.mobileCtaBar && <MobileCta />}
+    {hasLocalTracking && <LocalTracking />}
+    {FEATURES.creditBar && <CreditBar />}
+    <FeedbackBridge />
+
+    <script>
+      // Görgetésre megjelenő elemek
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } }),
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+      // Számlálók (data-count="170" data-suffix="+")
+      const counters = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          counters.unobserve(el);
+          const target = Number(el.dataset.count);
+          const suffix = el.dataset.suffix ?? '';
+          const prefix = el.dataset.prefix ?? '';
+          const duration = 1800;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = prefix + Math.round(eased * target).toLocaleString('hu-HU') + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }, { threshold: 0.5 });
+      document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => counters.observe(el));
+
+      // Sikeres űrlapküldés után átirányítás a megerősítő oldalra (src/wm.config.ts → FORM_SUCCESS_REDIRECT)
+      const redirect = document.body.dataset.formRedirect;
+      if (redirect) {
+        window.addEventListener('wm:form', (event) => {
+          const detail = (event as CustomEvent<{ form?: string }>).detail ?? {};
+          if (!detail.form || detail.form === 'chat') return;
+          const wrap = document.querySelector(`[data-form-id="${detail.form}"]`) as HTMLElement | null;
+          const kind = wrap?.dataset.formKind ?? 'ajanlat';
+          // kis késleltetés: a konverziómérés (GA4 / Pixel) még elküldhesse az eseményt
+          setTimeout(() => { window.location.href = `${redirect}?tipus=${encodeURIComponent(kind)}`; }, 450);
+        });
+      }
+    </script>
+  </body>
+</html>

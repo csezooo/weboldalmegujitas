@@ -1,195 +1,241 @@
-@import "tailwindcss";
+/*
+ * ============================================================================
+ *  GLOBÁLIS STÍLUS – Tailwind CSS v4
+ *  A színek és betűk a @theme blokkban: itt módosítva mindenhol változnak.
+ * ============================================================================
+ */
+@import 'tailwindcss';
+
+/* Poppins helyben (nincs Google Fonts hívás → gyorsabb, GDPR-barát) */
+@import '@fontsource/poppins/latin-ext-400.css';
+@import '@fontsource/poppins/latin-ext-500.css';
+@import '@fontsource/poppins/latin-ext-600.css';
+@import '@fontsource/poppins/latin-ext-700.css';
+@import '@fontsource/poppins/latin-ext-800.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-700.css';
+@import '@fontsource/poppins/latin-800.css';
 
 @theme {
-  --font-display: "Poppins", sans-serif;
-
+  /* Márkaszínek – a jelenlegi arculat */
   --color-base: #0b0b0f;
-  --color-surface: #16161d;
-  --color-surface-2: #1c1c25;
+  --color-surface: #131318;
+  --color-surface-2: #1b1b22;
+  --color-line: #2a2a33;
+  --color-muted: #a3a3ad;
   --color-accent: #ff4d2e;
-  --color-accent-soft: #ff8a4c;
-  --color-muted: #9a9aab;
-  --color-line: #26262f;
+  --color-accent-soft: #ff8b6b;
+  --color-accent-dark: #e03a1d;
+  --color-success: #34d399;
+
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 3s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-base font-sans text-white antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  img { max-width: 100%; height: auto; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 }
 
-body {
-  font-family: var(--font-display);
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-6; }
+
+  /* Gombok */
+  .btn { @apply relative inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-300 ease-out; }
+  .btn-primary { @apply relative inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-300 ease-out bg-accent text-white hover:bg-accent-dark hover:shadow-[0_0_30px_6px_rgba(255,77,46,0.35)]; }
+  .btn-ghost { @apply relative inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-300 ease-out border border-line text-white hover:border-white/40 hover:bg-white/5; }
+  .btn-dark { @apply relative inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-300 ease-out bg-base text-white hover:shadow-[0_0_25px_5px_rgba(11,11,15,0.45)]; }
+  .btn-sm { padding: 0.625rem 1.25rem; }
+
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-accent uppercase; }
+  .eyebrow-pill { @apply inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-4 py-1.5 text-xs font-medium tracking-[0.16em] text-accent uppercase backdrop-blur; }
+
+  .card { @apply rounded-2xl border border-line bg-surface; }
+  .card-hover { @apply transition-all duration-300 ease-out hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_20px_60px_-20px_rgba(255,77,46,0.25)]; }
+
+  .text-gradient { @apply bg-gradient-to-r from-accent to-accent-soft bg-clip-text text-transparent; }
+
+  /* Rács-háttér és zaj a „high-tech” hatáshoz */
+  .glow-blob { @apply pointer-events-none absolute rounded-full bg-accent/20 blur-[120px]; }
+
+  /* Képtartó: ha még nincs letöltve a kép, akkor is szép marad */
+  .img-frame {
+    background:
+      radial-gradient(120% 80% at 80% 0%, rgb(255 77 46 / 0.22), transparent 60%),
+      linear-gradient(135deg, var(--color-surface-2), var(--color-base));
+  }
+
+  /* Szövegtörzs (jogi oldalak, hosszabb leírások) */
+  .prose-site { @apply max-w-none space-y-4 text-[1.0125rem] leading-relaxed text-muted; }
+  .prose-site h2 { @apply pt-8 text-2xl font-bold text-white; }
+  .prose-site h3 { @apply pt-4 text-lg font-semibold text-white; }
+  .prose-site strong, .prose-site b { @apply font-semibold text-white; }
+  .prose-site a { @apply text-accent underline-offset-4 hover:underline; }
+  .prose-site ul { @apply list-disc space-y-2 pl-5; }
+  .prose-site ol { @apply list-decimal space-y-2 pl-5; }
 }
 
+/* Kiemelő „filctoll” a címekben (pl. A régi weboldalad <span class="marker">többet árt</span>) */
+.marker {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.18em;
+  margin: 0 0.05em;
+  color: #fff;
+  z-index: 0;
+}
+.marker::before {
+  content: '';
+  position: absolute;
+  inset: 0.08em -0.02em 0.02em;
+  background: var(--color-accent);
+  border-radius: 0.18em;
+  transform: rotate(-1.2deg) scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.4s;
+  z-index: -1;
+}
+.is-visible .marker::before, .no-js .marker::before { transform: rotate(-1.2deg) scaleX(1); }
+
+/* Középre rendezett kártyasor: ha az utolsó sor nem telik meg, középre kerül (szimmetria) */
+.flow-3 { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
+.flow-3 > * { width: 100%; }
+@media (min-width: 640px) { .flow-3 > * { width: calc(50% - 0.75rem); } }
+@media (min-width: 1024px) { .flow-3 > * { width: calc(33.333% - 1rem); } }
+.flow-2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
+.flow-2 > * { width: 100%; }
+@media (min-width: 768px) { .flow-2 > * { width: calc(50% - 0.75rem); } }
+
+/* ------------------------------------------------------------------
+ *  Megjelenési animációk (görgetésre) – csökkentett mozgásnál kikapcsol
+ * ------------------------------------------------------------------ */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
 }
-
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+[data-reveal].is-visible { opacity: 1; transform: none; }
+.no-js [data-reveal] { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  html {
-    scroll-behavior: auto;
-  }
+  [data-reveal] { opacity: 1; transform: none; }
 }
 
-.process-panel.is-open {
-  grid-template-rows: 1fr;
+/* Aláhúzás animáció menüpontokhoz */
+.link-underline { position: relative; }
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 1px;
+  width: 0;
+  background: var(--color-accent);
+  transition: width 0.3s ease;
+}
+.link-underline:hover::after, .link-underline[aria-current='page']::after { width: 100%; }
+
+/* Csillámló töltés-effekt (mockupokban) */
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+  animation: shimmer 2.4s infinite;
+  animation-delay: var(--shimmer-delay, 0ms);
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* Grafikon vonal kirajzolása */
+.draw-line { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) forwards 0.4s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Futószalag szélei elhalványulnak */
+.mask-fade-x { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
+
+/* Részletek (GYIK) nyíl */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-icon { transform: rotate(45deg); }
+
+/* Görgetősáv */
+@supports (scrollbar-color: auto) {
+  html { scrollbar-color: #2a2a33 #0b0b0f; }
 }
 
-.process-number,
-.process-title {
-  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+/* ==========================================================================
+   SZEKCIÓ HÁTTÉRKÉP ESETÉN ÁTTETSZŐ BLOKKOK
+   Ha egy szekcióba háttérkép került (SectionBg), a benne lévő kártyák, dobozok
+   nem takarják el: halvány, szinte átlátszó hátteret és világosabb keretet kapnak.
+   Kivétel: a data-keep-bg jelölésű elemek (pl. böngésző-makettek) és az űrlapmezők.
+   Erősség állítása: --sbg-card (háttér) és --sbg-border (keret).
+   ========================================================================== */
+:root {
+  --sbg-card: rgb(255 255 255 / 0.025);
+  --sbg-card-hover: rgb(255 255 255 / 0.05);
+  --sbg-border: rgb(255 255 255 / 0.12);
 }
-
-.process-toggle:hover .process-number {
-  background-color: var(--color-surface-2);
+:where(section, footer, div):has(> .section-bg-img)
+  :is(.card, [class*='bg-surface'], [class*='bg-base']):not([data-keep-bg], [data-keep-bg] *, input, textarea, select, button.btn-primary) {
+  background-color: var(--sbg-card);
+  background-image: none;
+  border-color: var(--sbg-border);
 }
-
-.process-item.is-open .process-number {
-  width: 2.5rem;
-  height: 2.5rem;
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-  color: white;
+:where(section, footer, div):has(> .section-bg-img)
+  :is(.card, [class*='bg-surface']):not([data-keep-bg], [data-keep-bg] *):hover {
+  background-color: var(--sbg-card-hover);
 }
-
-.process-item.is-open .process-title {
-  font-size: 1.25rem;
+/* a „gap-px” vonalas rácsok (pl. Mit tartalmaz?, számok): a vonalak maradnak, a kitöltés eltűnik */
+:where(section, footer, div):has(> .section-bg-img) .bg-line.grid:not([data-keep-bg] *) {
+  background-color: transparent;
+  border-color: var(--sbg-border);
 }
-
-
-.reason-slide {
-  transform: translateY(100%);
-  opacity: 0;
-  transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1), opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.reason-slide.is-active {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-.reason-slide.is-exiting {
-  transform: translateY(-100%);
-  opacity: 0;
-}
-
-.stat-slide {
-  transform: translateY(100%);
-  opacity: 0;
-  transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1), opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.stat-slide.is-active {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-.stat-slide.is-exiting {
-  transform: translateY(-100%);
-  opacity: 0;
-}
-
-.blog-prose {
-  color: var(--color-muted);
-  line-height: 1.75;
-}
-
-.blog-prose h2 {
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: white;
-}
-
-.blog-prose h3 {
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: white;
-}
-
-.blog-prose p {
-  margin-bottom: 1.25rem;
-}
-
-.blog-prose strong {
-  color: white;
-  font-weight: 600;
-}
-
-.blog-prose a {
-  color: var(--color-accent);
-  text-underline-offset: 3px;
-}
-
-.blog-prose a:hover {
-  text-decoration: underline;
-}
-
-.blog-prose ul,
-.blog-prose ol {
-  margin-bottom: 1.25rem;
-  padding-left: 1.5rem;
-}
-
-.blog-prose li {
-  margin-bottom: 0.5rem;
-}
-
-.blog-prose ul {
-  list-style: disc;
-}
-
-.blog-prose ol {
-  list-style: decimal;
-}
-
-.blog-prose hr {
-  margin: 2.5rem 0;
-  border-color: var(--color-line);
-}
-
-.blog-prose em {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-.float-card { animation: float 4s ease-in-out infinite; }
-.float-badge { animation: float 4s ease-in-out infinite; animation-delay: 1s; }
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-.hero-glow { animation: pulse-glow 5s ease-in-out infinite; }
-
-@keyframes shimmer {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
-}
-.shimmer { animation: shimmer 2.5s ease-in-out infinite; }
-
-@keyframes draw-line {
-  from { stroke-dashoffset: 400; }
-  to { stroke-dashoffset: 0; }
-}
-.chart-line {
-  stroke-dasharray: 400;
-  animation: draw-line 2.5s ease-out forwards;
+:where(section, footer, div):has(> .section-bg-img) .bg-line.grid:not([data-keep-bg] *) > * {
+  outline: 1px solid var(--sbg-border);
 }

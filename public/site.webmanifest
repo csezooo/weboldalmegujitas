@@ -1,0 +1,11 @@
+{
+  "name": "Weboldalmegújítás",
+  "short_name": "Weboldalmegújítás",
+  "description": "Weboldal megújítás magyar vállalkozásoknak – gyors, modern, ügyfeleket hozó weboldalak.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
+  "lang": "hu",
+  "icons": [{ "src": "/favicon.png", "sizes": "any", "type": "image/png" }]
+}

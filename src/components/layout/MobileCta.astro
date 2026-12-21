@@ -1,0 +1,33 @@
+---
+import { PRIMARY_CTA, SITE } from '../../content/site';
+import Icon from '../ui/Icon.astro';
+---
+
+<div id="mobile-cta" class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-line bg-base/90 p-3 backdrop-blur-xl transition-transform duration-500 md:hidden" aria-hidden="true">
+  <div class="flex gap-2">
+    <a href={PRIMARY_CTA.href} class="btn-primary flex-1 py-3" tabindex="-1">{PRIMARY_CTA.label}</a>
+    <a
+      href={SITE.phone ? `tel:${SITE.phone.replace(/\s/g, '')}` : `mailto:${SITE.email}`}
+      class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line text-white"
+      aria-label={SITE.phone ? 'Telefonhívás' : 'Email küldése'}
+      tabindex="-1"
+    >
+      <Icon name={SITE.phone ? 'phone' : 'mail'} class="h-5 w-5" />
+    </a>
+  </div>
+</div>
+
+<script>
+  const bar = document.getElementById('mobile-cta');
+  if (bar) {
+    document.body.classList.add('has-mobile-cta');
+    const update = () => {
+      const show = window.scrollY > 600 && window.innerHeight + window.scrollY < document.body.scrollHeight - 500;
+      bar.classList.toggle('translate-y-full', !show);
+      bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', show ? '0' : '-1'));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>

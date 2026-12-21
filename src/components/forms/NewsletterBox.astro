@@ -1,0 +1,20 @@
+---
+import LeadForm from './LeadForm.astro';
+import Icon from '../ui/Icon.astro';
+interface Props { title?: string; text?: string; compact?: boolean }
+const {
+  title = 'Hasznos tippek a weboldaladhoz – havonta egyszer',
+  text = 'Iratkozz fel, és elsőként kapod meg új cikkeinket weboldal-megújításról, SEO-ról és arról, hogyan hozzon a weboldalad több ügyfelet. Spam nélkül, bármikor leiratkozhatsz.',
+  compact = false,
+} = Astro.props;
+---
+
+<div class:list={['relative overflow-hidden rounded-3xl border border-line bg-surface', compact ? 'p-6' : 'p-8 md:p-10']}>
+  <div class="glow-blob -top-24 -right-24 h-56 w-56 opacity-70"></div>
+  <div class="relative">
+    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/15"><Icon name="send" class="h-5 w-5 text-accent" /></span>
+    <p class:list={['mt-4 font-bold text-white', compact ? 'text-lg' : 'text-2xl']}>{title}</p>
+    <p class="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+    <div class="mt-6"><LeadForm form="hirlevel" kind="hirlevel" inline={!compact} submitLabel="Feliratkozom" /></div>
+  </div>
+</div>

@@ -1,0 +1,147 @@
+---
+/**
+ * „JELEK” INTERAKTÍV BLOKK – szolgáltatásoldalakon (WordPress: „Ismerős valamelyik?”, Webshop: „Jelek, hogy…”)
+ * Bal oldalon a 6 jel (kattintható), jobb oldalon egy kódból rajzolt makett, amin a kiválasztott jel kiemelődik.
+ * Láthatóvá válva magától végiglapoz, kattintásra megáll. Szövegek: src/content/services.ts → signs
+ * A makettek: src/components/graphics/WpAdminMock.astro és ShopMock.astro (a jelek sorrendje = a makett számai)
+ */
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import BrowserFrame from '../graphics/BrowserFrame.astro';
+import WpAdminMock from '../graphics/WpAdminMock.astro';
+import ShopMock from '../graphics/ShopMock.astro';
+
+interface Props {
+  variant: 'wp' | 'shop';
+  title: string;
+  lead: string;
+  items: { icon: string; title: string; text: string; fix: string }[];
+}
+const { variant, title, lead, items } = Astro.props;
+const uid = `sx-${variant}`;
+---
+
+<div class="symptom" data-active="0" id={uid}>
+  <SectionHeading eyebrow="Kattints a jelekre" title={title} lead={lead} />
+
+  <div class="mt-14 grid items-start gap-6 lg:grid-cols-[1fr_1.55fr]">
+    <!-- Jelek listája -->
+    <ul class="order-2 space-y-2.5 lg:order-1" data-reveal>
+      {items.map((it, i) => (
+        <li>
+          <button type="button" class="sx-btn group relative w-full overflow-hidden rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent/50" data-index={i} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`${uid}-d${i}`}>
+            <span class="flex items-center gap-4">
+              <span class="sx-num flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-base font-mono text-sm font-bold text-accent transition-all">{i + 1}</span>
+              <span class="flex-1 font-semibold text-white">{it.title}</span>
+              <Icon name={it.icon} class="sx-ic h-5 w-5 shrink-0 text-muted transition-colors" />
+            </span>
+            <span class="sx-detail grid" id={`${uid}-d${i}`}>
+              <span class="overflow-hidden">
+                <span class="block pt-3 pl-[3.25rem] text-sm leading-relaxed text-muted">{it.text}</span>
+                <span class="mt-3 ml-[3.25rem] flex items-start gap-2.5 rounded-xl border border-success/25 bg-success/10 p-3 text-sm leading-relaxed text-white/90">
+                  <Icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                  <span><b class="font-semibold text-success">Megoldás:</b> {it.fix}</span>
+                </span>
+              </span>
+            </span>
+            <span class="sx-progress absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent"></span>
+          </button>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Makett -->
+    <div class="sx-sticky sticky top-[4.75rem] z-10 order-1 lg:top-28 lg:z-auto lg:order-2" data-reveal style="--reveal-delay:120ms">
+      <div class="relative">
+        <div class="pointer-events-none absolute -inset-6 -z-10 rounded-[3rem] bg-accent/10 blur-[70px]"></div>
+        <BrowserFrame url={variant === 'wp' ? 'kovacsestarsa.hu/wp-admin' : 'kovacsbolt.hu'} aspect="16 / 10.5">
+          <div class="sx-stage absolute inset-0">
+            {variant === 'wp' ? <WpAdminMock /> : <ShopMock />}
+          </div>
+        </BrowserFrame>
+        <p class="mt-4 hidden items-center justify-center gap-2 text-center text-xs text-muted lg:flex">
+          <Icon name="cursor" class="h-3.5 w-3.5 text-accent" />Szemléltető ábra – a számokra is kattinthatsz.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sx-stage { container-type: inline-size; }
+
+  /* lista */
+  .sx-detail { grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .sx-btn[aria-expanded='true'] { border-color: rgb(255 77 46 / 0.55); background: linear-gradient(135deg, rgb(255 77 46 / 0.09), #131318 60%); }
+  .sx-btn[aria-expanded='true'] .sx-detail { grid-template-rows: 1fr; }
+  .sx-btn[aria-expanded='true'] .sx-num { background: #ff4d2e; border-color: #ff4d2e; color: #fff; box-shadow: 0 0 24px rgb(255 77 46 / 0.45); }
+  .sx-btn[aria-expanded='true'] .sx-ic { color: #ff8b6b; }
+  .symptom.is-running:not(.is-paused) .sx-btn[aria-expanded='true'] .sx-progress { animation: sx-fill var(--sx-dur, 5.5s) linear forwards; }
+  @keyframes sx-fill { to { transform: scaleX(1); } }
+
+  /* makett – közös kiemelés (a makett-komponensek elemeire) */
+  .symptom :global([data-sign]) { transition: opacity 0.4s ease, filter 0.4s ease, box-shadow 0.4s ease, outline-color 0.4s ease; outline: 2px solid transparent; outline-offset: 2px; }
+  .symptom :global([data-sign]) { cursor: pointer; }
+  .symptom :global([data-sign].is-on) { outline-color: #ff4d2e; box-shadow: 0 0 0 5px rgb(255 77 46 / 0.22), 0 0 34px rgb(255 77 46 / 0.45); z-index: 5; animation: sx-pulse 1.8s ease-in-out infinite; }
+  .symptom :global(.sx-stage.has-on [data-sign]:not(.is-on)) { opacity: 0.55; filter: saturate(0.6); }
+  @keyframes sx-pulse { 50% { box-shadow: 0 0 0 8px rgb(255 77 46 / 0.08), 0 0 44px rgb(255 77 46 / 0.55); } }
+
+  /* számozott jelölők */
+  .symptom :global(.sx-pin) {
+    position: absolute; z-index: 8; display: flex; align-items: center; justify-content: center;
+    width: max(18px, 3.4cqw); height: max(18px, 3.4cqw); border-radius: 999px; cursor: pointer;
+    background: #0b0b0f; color: #ff8b6b; border: 2px solid #ff4d2e; font: 700 max(10px, 1.7cqw)/1 Poppins, sans-serif;
+    left: 0; top: 0; transform: translate(-50%, -50%); transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+  }
+  .symptom :global([data-sign].is-on > .sx-pin) { background: #ff4d2e; color: #fff; transform: translate(-50%, -50%) scale(1.18); }
+  .symptom :global([data-sign].is-on > .sx-pin)::after { content: ''; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid #ff4d2e; animation: sx-ring 1.6s ease-out infinite; }
+  @keyframes sx-ring { from { opacity: 0.9; transform: scale(0.8); } to { opacity: 0; transform: scale(1.6); } }
+
+  /* buborék a kiemelt elem mellett */
+  .symptom :global(.sx-tip) {
+    position: absolute; z-index: 9; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(4px);
+    background: #ff4d2e; color: #fff; border-radius: 999px; padding: 0.45em 0.9em; font: 600 max(9px, 1.45cqw)/1.1 Poppins, sans-serif;
+    box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6); transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .symptom :global([data-sign].is-on > .sx-tip) { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .symptom :global([data-sign].is-on), .symptom :global([data-sign].is-on > .sx-pin)::after { animation: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.symptom').forEach((root) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('.sx-btn'));
+    const stage = root.querySelector<HTMLElement>('.sx-stage');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let started = false;
+
+    const set = (i: number) => {
+      current = (i + btns.length) % btns.length;
+      root.dataset.active = String(current);
+      btns.forEach((b, k) => b.setAttribute('aria-expanded', String(k === current)));
+      stage?.classList.add('has-on');
+      stage?.querySelectorAll<HTMLElement>('[data-sign]').forEach((el) => el.classList.toggle('is-on', el.dataset.sign === String(current)));
+    };
+    const pause = () => root.classList.add('is-paused');
+
+    btns.forEach((b, i) => {
+      b.addEventListener('click', () => { pause(); set(i); });
+      b.querySelector('.sx-progress')?.addEventListener('animationend', () => { if (!root.classList.contains('is-paused')) set(current + 1); });
+    });
+    stage?.querySelectorAll<HTMLElement>('[data-sign]').forEach((el) => {
+      el.addEventListener('click', () => { pause(); set(Number(el.dataset.sign)); });
+    });
+    if (reduce) pause();
+
+    set(0);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting && !started) { started = true; root.classList.add('is-running'); if (!root.classList.contains('is-paused')) set(current); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(root);
+  });
+</script>

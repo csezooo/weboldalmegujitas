@@ -1,0 +1,17 @@
+---
+import Icon from '../ui/Icon.astro';
+interface Props { name: string; short: string; icon: string; href: string; index?: number; headingLevel?: 'h2' | 'h3' }
+const { name, short, icon, href, index = 0, headingLevel: H = 'h3' } = Astro.props;
+---
+
+<a href={href} class="service-card group card card-hover relative flex flex-col overflow-hidden p-7" data-reveal style={`--reveal-delay:${(index % 3) * 70}ms`}>
+  <span class="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-accent/0 blur-3xl transition-colors duration-500 group-hover:bg-accent/25"></span>
+  <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
+    <Icon name={icon} class="h-5 w-5" />
+  </span>
+  <H class="mt-6 text-lg font-semibold text-white">{name}</H>
+  <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{short}</p>
+  <span class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-accent-soft">
+    Részletek <Icon name="arrow-right" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+  </span>
+</a>

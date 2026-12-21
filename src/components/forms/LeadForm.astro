@@ -1,0 +1,55 @@
+---
+/**
+ * Űrlap-burkoló: a WeboldaltMost <ContactForm>-ot rajzolja ki a src/wm.config.ts FORMS azonosítójával.
+ * Ha az azonosító még üres, email-es tartalék doboz jelenik meg (az oldal így is használható).
+ */
+import ContactForm from '@weboldaltmost/astro-kit/ContactForm.astro';
+import { FORMS } from '../../wm.config';
+import { SITE } from '../../content/site';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  /** Melyik űrlap a FORMS-ból */
+  form: keyof typeof FORMS;
+  /** A megerősítő oldal ezt kapja (?tipus=…) – más köszönő szöveget mutat */
+  kind?: 'ajanlat' | 'kapcsolat' | 'hirlevel';
+  submitLabel?: string;
+  /** Egysoros elrendezés (hírlevél) */
+  inline?: boolean;
+  class?: string;
+}
+const { form, kind = 'ajanlat', submitLabel, inline = false, class: className } = Astro.props;
+const formId = FORMS[form].trim();
+const subject = encodeURIComponent(
+  kind === 'hirlevel' ? 'Hírlevél feliratkozás' : kind === 'kapcsolat' ? 'Üzenet a weboldalról' : 'Árajánlatkérés – weboldal megújítás',
+);
+const body = encodeURIComponent(kind === 'hirlevel' ? 'Szeretnék feliratkozni a hírlevélre.' : 'Szia! A weboldalam címe: \n\nAmit szeretnék: \n\nNevem és telefonszámom: ');
+---
+
+{formId ? (
+  <div class:list={['site-form', inline && 'site-form--inline', className]} data-form-id={formId} data-form-kind={kind}>
+    <ContactForm formId={formId} submitLabel={submitLabel} />
+  </div>
+) : (
+  <div class:list={['rounded-2xl border border-dashed border-line bg-base/60 p-6', className]}>
+    {import.meta.env.DEV && (
+      <p class="mb-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">
+        Fejlesztői jelzés: a „{form}” űrlap azonosítója még üres – add meg a src/wm.config.ts fájl FORMS részében.
+      </p>
+    )}
+    {inline ? (
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-muted">Iratkozz fel emailben – küldj egy üzenetet, és felveszünk a listára.</p>
+        <a href={`mailto:${SITE.email}?subject=${subject}&body=${body}`} class="btn-primary btn-sm shrink-0"><Icon name="mail" class="h-4 w-4" />Feliratkozom</a>
+      </div>
+    ) : (
+      <div class="text-center">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent/15"><Icon name="mail" class="h-5 w-5 text-accent" /></span>
+        <p class="mt-4 font-semibold text-white">Írj nekünk emailt</p>
+        <p class="mt-1 text-sm text-muted">Küldd el a weboldalad címét, és {SITE.responseTime} elküldjük a megújított weboldalad első tervezetét.</p>
+        <a href={`mailto:${SITE.email}?subject=${subject}&body=${body}`} class="btn-primary mt-5 w-full">{submitLabel ?? 'Üzenet küldése'}</a>
+        <p class="mt-3 text-xs text-muted">{SITE.email}</p>
+      </div>
+    )}
+  </div>
+)}

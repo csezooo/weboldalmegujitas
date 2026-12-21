@@ -1,0 +1,213 @@
+---
+/**
+ * „Mit kapsz a weboldal megújításával?” – lenyíló lista bal oldalt, jobb oldalt egy kijelző,
+ * ami a kiválasztott ponthoz tartozó animált grafikát mutatja. Szövegek: src/content/home.ts → benefits
+ */
+import { HOME } from '../../content/home';
+import { IMAGES } from '../../content/images';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Gauge from '../graphics/Gauge.astro';
+const b = HOME.benefits;
+const bars = [34, 52, 44, 61, 58, 70, 66, 78, 74, 88, 84, 96];
+---
+
+<div class="benefits" data-active="0">
+  <SectionHeading eyebrow={b.eyebrow} title={b.title} lead={b.lead} />
+
+  <div class="mt-14 grid items-start gap-8 lg:grid-cols-[1fr_1.05fr]">
+    <!-- Lenyíló lista -->
+    <div class="order-2 space-y-3 lg:order-1">
+      {b.items.map((it, i) => (
+        <div class:list={['ben-item rounded-2xl border border-line bg-surface transition-colors duration-300', i === 0 && 'is-open']} data-index={i} data-reveal style={`--reveal-delay:${i * 50}ms`}>
+          <button type="button" class="ben-head flex w-full items-center gap-4 p-5 text-left" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`ben-body-${i}`}>
+            <span class="ben-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-base text-accent transition-all duration-300"><Icon name={it.icon} class="h-5 w-5" /></span>
+            <h3 class="flex-1 text-lg font-bold text-white">{it.title}</h3>
+            <Icon name="chevron-down" class="ben-chev h-5 w-5 shrink-0 text-muted transition-transform duration-300" />
+          </button>
+          <div id={`ben-body-${i}`} class="ben-body grid" role="region">
+            <div class="overflow-hidden">
+              <div class="px-5 pb-6 sm:pl-[5.25rem]">
+                <p class="text-[0.95rem] leading-relaxed text-muted">{it.text}</p>
+                <ul class="mt-4 space-y-2.5">
+                  {it.points.map((pt) => (
+                    <li class="flex items-start gap-3 text-sm text-white/90">
+                      <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-accent text-white"><Icon name="check" class="h-3 w-3" strokeWidth={3.5} /></span>{pt}
+                    </li>
+                  ))}
+                </ul>
+                <p class="mt-5 text-xs font-semibold tracking-[0.16em] text-accent uppercase">{b.tag}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Kijelző -->
+    <div class="order-1 lg:sticky lg:top-28 lg:order-2" data-reveal style="--reveal-delay:120ms">
+      <div class="relative">
+        <div class="pointer-events-none absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent/10 blur-3xl"></div>
+        <div class="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8)]">
+          <div class="flex items-center gap-3 border-b border-line bg-surface-2/70 px-4 py-3">
+            <span class="flex gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-accent"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i></span>
+            <span class="flex-1 truncate rounded-md bg-base/80 px-3 py-1 text-[11px] text-muted">🔒 weboldalad.hu</span>
+            <span class="ben-title rounded-md bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent-soft">{b.items[0].title}</span>
+          </div>
+
+          <div class="relative h-[400px] sm:h-[440px]">
+            <!-- 0: design -->
+            <div class="ben-panel is-active absolute inset-0 p-5" data-panel="0">
+              <div class="img-frame relative h-full overflow-hidden rounded-2xl border border-line">
+                <img src={IMAGES.szilani.src} alt={IMAGES.szilani.alt} width={IMAGES.szilani.width} height={IMAGES.szilani.height} loading="lazy" decoding="async" class="ben-zoom h-full w-full object-cover object-top" />
+                <div class="absolute inset-0 bg-gradient-to-t from-base/90 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2">
+                  {['Egyedi dizájn', 'Márkához igazítva', 'Bizalomépítő elemek'].map((t, k) => (
+                    <span class="ben-chip rounded-full border border-white/15 bg-base/80 px-3 py-1.5 text-xs font-medium text-white backdrop-blur" style={`--k:${k}`}>✓ {t}</span>
+                  ))}
+                </div>
+                <span class="absolute top-4 left-4 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white">Valós projekt · Szilani Beauty</span>
+              </div>
+            </div>
+
+            <!-- 1: speed -->
+            <div class="ben-panel absolute inset-0 flex flex-col p-5" data-panel="1">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="rounded-2xl border border-line bg-base/70 p-5 text-center"><Gauge value={34} size={110} label="Előtte" /></div>
+                <div class="rounded-2xl border border-success/30 bg-success/5 p-5 text-center"><Gauge value={98} from={34} size={110} label="Utána" /></div>
+              </div>
+              <div class="mt-4 flex-1 space-y-3 rounded-2xl border border-line bg-base/70 p-5">
+                {[['Betöltési idő', '4,2 mp', '0,8 mp', 19], ['Oldalméret', '6,8 MB', '1,1 MB', 16], ['Kérések száma', '142', '38', 27]].map(([n, a, c, w]) => (
+                  <div>
+                    <div class="flex justify-between text-xs"><span class="text-white/85">{n}</span><span><span class="text-muted line-through">{a}</span> <b class="text-success">{c}</b></span></div>
+                    <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-line"><div class="ben-bar h-full rounded-full bg-gradient-to-r from-success to-emerald-300" style={`--w:${w}%`}></div></div>
+                  </div>
+                ))}
+                <p class="pt-1 text-[10px] text-muted">Szemléltető értékek</p>
+              </div>
+            </div>
+
+            <!-- 2: mobile -->
+            <div class="ben-panel absolute inset-0 flex items-center justify-center gap-8 p-5" data-panel="2">
+              <div class="ben-phone relative h-[360px] w-[180px] rounded-[2rem] border-[5px] border-[#2a2a33] bg-[#f7f5f0] p-3 shadow-2xl">
+                <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-black/20"></div>
+                <div class="flex items-center justify-between"><span class="font-serif text-[11px] font-bold text-[#1c2a39]">Kovács <i class="text-[#2f7d6d]">&amp;</i> Társa</span><span class="space-y-0.5"><i class="block h-0.5 w-3.5 bg-[#1c2a39]"></i><i class="block h-0.5 w-3.5 bg-[#1c2a39]"></i><i class="block h-0.5 w-3.5 bg-[#1c2a39]"></i></span></div>
+                <div class="mt-4 h-24 rounded-2xl rounded-bl-[2rem] bg-gradient-to-br from-[#cfe7e1] to-[#9cc5b5]"></div>
+                <p class="mt-3 font-serif text-[15px] leading-tight font-bold text-[#1c2a39]">Otthonok, amelyek <i class="text-[#2f7d6d]">évtizedekig</i> szolgálnak.</p>
+                <div class="mt-2 h-1.5 w-11/12 rounded bg-[#1c2a39]/15"></div>
+                <div class="mt-1 h-1.5 w-2/3 rounded bg-[#1c2a39]/15"></div>
+                <div class="ben-tap mt-4 rounded-lg bg-[#2f7d6d] py-2 text-center text-[11px] font-semibold text-white">📞 Hívás most</div>
+                <div class="mt-2 rounded-lg border border-[#1c2a39]/20 py-2 text-center text-[11px] font-semibold text-[#1c2a39]">Ingyenes felmérés</div>
+              </div>
+              <ul class="hidden space-y-3 sm:block">
+                {['Egykezes használat', 'Gyors, könnyű betöltés', 'Kattintható telefonszám', 'Olvasható betűméret'].map((t, k) => (
+                  <li class="ben-chip flex items-center gap-2 text-sm text-white/90" style={`--k:${k}`}><span class="flex h-6 w-6 items-center justify-center rounded-full bg-success/15 text-success"><Icon name="check" class="h-3.5 w-3.5" strokeWidth={3} /></span>{t}</li>
+                ))}
+              </ul>
+            </div>
+
+            <!-- 3: seo -->
+            <div class="ben-panel absolute inset-0 flex flex-col p-5" data-panel="3">
+              <div class="flex items-center gap-2 rounded-full border border-line bg-base/70 px-4 py-2.5 text-sm text-white/80"><Icon name="search" class="h-4 w-4 text-muted" />felújítás budapest</div>
+              <div class="ben-serp mt-4 rounded-2xl border border-accent/40 bg-accent/5 p-4">
+                <p class="flex items-center gap-2 text-[11px] text-muted"><span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#2f7d6d] text-[9px] font-bold text-white">K</span>kovacsestarsa.hu › szolgaltatasok</p>
+                <p class="mt-1.5 font-semibold text-[#8ab4f8]">Lakásfelújítás Budapesten – fix ár, fix határidő</p>
+                <p class="mt-1 text-xs text-muted">Tervezéstől a kulcsátadásig egy kézben. Ingyenes felmérés, garancia…</p>
+                <div class="mt-3 space-y-1.5 border-t border-line pt-3 text-xs text-white/80">
+                  <p class="flex justify-between">Mennyibe kerül egy felújítás? <Icon name="chevron-down" class="h-3.5 w-3.5" /></p>
+                  <p class="flex justify-between">Mennyi ideig tart? <Icon name="chevron-down" class="h-3.5 w-3.5" /></p>
+                </div>
+              </div>
+              <div class="mt-4 grid flex-1 grid-cols-2 gap-2 text-xs">
+                {['Egyedi title + meta', 'H1–H3 struktúra', 'Schema.org adatok', 'Sitemap + robots', 'Alt-szövegek', 'llms.txt'].map((t, k) => (
+                  <span class="ben-chip flex items-center gap-2 rounded-xl border border-line bg-base/70 px-3 py-2 text-white/85" style={`--k:${k}`}><Icon name="check-circle" class="h-4 w-4 text-success" />{t}</span>
+                ))}
+              </div>
+            </div>
+
+            <!-- 4: admin -->
+            <div class="ben-panel absolute inset-0 flex p-5" data-panel="4">
+              <div class="flex w-12 shrink-0 flex-col items-center gap-3 rounded-l-2xl border border-r-0 border-line bg-base/70 py-4 text-muted">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-[11px] font-bold text-white">W</span>
+                <Icon name="chart" class="h-4 w-4 text-accent" /><Icon name="mail" class="h-4 w-4" /><Icon name="users" class="h-4 w-4" /><Icon name="calendar" class="h-4 w-4" /><Icon name="message" class="h-4 w-4" /><Icon name="file-text" class="h-4 w-4" />
+              </div>
+              <div class="flex flex-1 flex-col rounded-r-2xl border border-line bg-base/40 p-4">
+                <div class="flex items-center justify-between"><p class="font-bold text-white">Áttekintés</p><span class="rounded-md border border-line px-2 py-1 text-[10px] text-muted">Ez a hónap</span></div>
+                <div class="mt-3 grid grid-cols-3 gap-2">
+                  {[['Látogatók', '1 284', '+12%'], ['Érdeklődők', '18', '+4'], ['Foglalások', '9', '+2']].map(([l, v, d]) => (
+                    <div class="rounded-xl border border-line bg-surface p-2.5"><p class="text-[9px] tracking-wider text-muted uppercase">{l}</p><p class="mt-1 text-lg font-bold text-white">{v}</p><p class="text-[10px] font-semibold text-success">{d}</p></div>
+                  ))}
+                </div>
+                <div class="mt-3 flex flex-1 items-end gap-1.5 rounded-xl border border-line bg-surface p-3">
+                  {bars.map((h, k) => <div class="ben-col flex-1 rounded-t bg-gradient-to-t from-accent/40 to-accent-soft" style={`--h:${h}%;--k:${k}`}></div>)}
+                </div>
+                <div class="mt-3 flex items-center justify-between text-[11px]">
+                  <span class="text-muted">Bemutató adatok</span>
+                  <span class="rounded-lg bg-accent px-3 py-1.5 font-semibold text-white">✉ Havi összefoglaló elküldve</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5: support -->
+            <div class="ben-panel absolute inset-0 flex flex-col p-5" data-panel="5">
+              <div class="flex items-center justify-between rounded-2xl border border-success/30 bg-success/5 px-4 py-3">
+                <p class="text-sm font-semibold text-white">Weboldal állapota</p>
+                <span class="flex items-center gap-2 text-xs font-semibold text-success"><i class="h-2 w-2 animate-pulse rounded-full bg-success"></i>Minden rendben</span>
+              </div>
+              <ul class="mt-4 flex-1 space-y-2.5 text-sm">
+                {[['database', 'Biztonsági mentés elkészült', 'ma 03:00'], ['refresh', 'Frissítések telepítve', 'tegnap'], ['shield-check', 'Biztonsági ellenőrzés', 'heti'], ['file-text', 'Új referencia feltöltve', 'kedd'], ['message', '„Kérlek, cseréljétek a nyitvatartást”', 'kész ✓']].map(([ic, t, d], k) => (
+                  <li class="ben-chip flex items-center gap-3 rounded-xl border border-line bg-base/60 px-4 py-3" style={`--k:${k}`}>
+                    <Icon name={ic} class="h-4 w-4 shrink-0 text-accent" /><span class="flex-1 truncate text-white/85">{t}</span><span class="shrink-0 text-xs text-muted">{d}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ben-body { grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ben-item.is-open { border-color: rgb(255 77 46 / 0.5); background: linear-gradient(135deg, rgb(255 77 46 / 0.06), #131318 60%); }
+  .ben-item.is-open .ben-body { grid-template-rows: 1fr; }
+  .ben-item.is-open .ben-chev { transform: rotate(180deg); color: #ff4d2e; }
+  .ben-item.is-open .ben-icon { background: #ff4d2e; border-color: #ff4d2e; color: #fff; box-shadow: 0 0 24px rgb(255 77 46 / 0.4); }
+
+  .ben-panel { opacity: 0; visibility: hidden; transform: translateY(12px) scale(0.98); transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s; }
+  .ben-panel.is-active { opacity: 1; visibility: visible; transform: none; }
+  .ben-panel.is-active .ben-chip { animation: ben-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.15s + var(--k) * 0.08s); }
+  @keyframes ben-in { from { opacity: 0; transform: translateY(8px); } }
+  .ben-panel.is-active .ben-zoom { animation: ben-zoom 8s ease-out both; }
+  @keyframes ben-zoom { from { transform: scale(1.12); } }
+  .ben-bar { width: 0; transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s; }
+  .ben-panel.is-active .ben-bar { width: var(--w); }
+  .ben-col { height: 0; transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--k) * 45ms); }
+  .ben-panel.is-active .ben-col { height: var(--h); }
+  .ben-panel.is-active .ben-phone { animation: ben-phone 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes ben-phone { from { transform: translateY(30px) rotate(-4deg); opacity: 0; } }
+  .ben-tap { animation: tap 2.4s ease-in-out infinite; }
+  @keyframes tap { 0%, 100% { box-shadow: 0 0 0 0 rgb(47 125 109 / 0.5); } 50% { box-shadow: 0 0 0 8px rgb(47 125 109 / 0); } }
+  .ben-panel.is-active .ben-serp { animation: ben-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both 0.1s; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.benefits').forEach((root) => {
+    const items = Array.from(root.querySelectorAll<HTMLElement>('.ben-item'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('.ben-panel'));
+    const title = root.querySelector<HTMLElement>('.ben-title');
+    items.forEach((item, i) => {
+      item.querySelector('.ben-head')?.addEventListener('click', () => {
+        items.forEach((it, k) => {
+          it.classList.toggle('is-open', k === i);
+          it.querySelector('.ben-head')?.setAttribute('aria-expanded', String(k === i));
+        });
+        panels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === String(i)));
+        if (title) title.textContent = item.querySelector('h3')?.textContent ?? '';
+        root.dataset.active = String(i);
+      });
+    });
+  });
+</script>

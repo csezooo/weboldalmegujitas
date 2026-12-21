@@ -1,0 +1,19 @@
+---
+import { HOME } from '../../content/home';
+import Icon from '../ui/Icon.astro';
+const m = HOME.maintenance;
+---
+
+<div class="container-x relative z-10" data-reveal>
+  <div class="relative overflow-hidden rounded-3xl bg-accent px-8 py-10 shadow-[0_30px_80px_-20px_rgba(255,77,46,0.5)] sm:px-12">
+    <svg class="pointer-events-none absolute -right-10 -bottom-16 h-72 w-72 text-white/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+    <div class="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+      <div>
+        <p class="text-xs font-semibold tracking-[0.18em] text-white/80 uppercase">{m.eyebrow}</p>
+        <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">{m.title}</h2>
+        <p class="mt-3 max-w-xl text-sm text-white/90">{m.text}</p>
+      </div>
+      <a href={m.cta.href} class="btn-dark shrink-0">{m.cta.label}<Icon name="arrow-right" class="h-4 w-4" /></a>
+    </div>
+  </div>
+</div>

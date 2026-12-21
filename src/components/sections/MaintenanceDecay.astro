@@ -1,0 +1,191 @@
+---
+/**
+ * „A problémák sokszor akkor derülnek ki, amikor már késő” – interaktív állapotfigyelő.
+ * Idővonal (Élesítés napja → 2 év) + „Karbantartás” kapcsoló + egészség-mérő + 6 állapotsor (a kockázatok).
+ * Láthatóvá válva magától végigmegy az időn, kattintásra megáll. Szövegek: src/content/maintenance.ts → risks
+ */
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { MAINTENANCE as M } from '../../content/maintenance';
+
+const r = M.risks;
+const d = r.decay;
+const score = { ok: 100, warn: 55, bad: 12 } as const;
+const scores = d.steps.map((_, t) => Math.round(d.rows.reduce((sum, row) => sum + score[row.states[t][1]], 0) / d.rows.length));
+const labels = { ok: 'Rendben', warn: 'Figyelem', bad: 'Hiba' } as const;
+const data = JSON.stringify({ rows: d.rows, scores });
+const R = 52;
+const C = 2 * Math.PI * R;
+---
+
+<div class="decay" data-step="0" data-on="false" data-json={data}>
+  <SectionHeading eyebrow={r.eyebrow} title={r.title} lead={d.lead} />
+
+  <div class="decay-panel mt-14 overflow-hidden rounded-[2rem] border border-line bg-surface" data-reveal>
+    <!-- Vezérlők -->
+    <div class="flex flex-col gap-5 border-b border-line p-5 md:flex-row md:items-center md:justify-between md:p-6">
+      <div class="decay-steps relative grid flex-1 grid-cols-4 gap-1 rounded-2xl border border-line bg-base p-1" role="radiogroup" aria-label="Idővonal">
+        <span class="decay-thumb absolute inset-y-1 rounded-xl" aria-hidden="true"></span>
+        {d.steps.map((st, i) => (
+          <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} class="decay-step relative z-10 rounded-xl px-1 py-2.5 text-center text-xs font-semibold text-muted transition-colors sm:px-2 sm:text-sm" data-index={i} data-label={st}><span class="sm:hidden">{d.stepsShort[i]}</span><span class="hidden sm:inline">{st}</span></button>
+        ))}
+      </div>
+      <button type="button" role="switch" aria-checked="false" class="decay-switch flex shrink-0 items-center justify-center gap-3 rounded-2xl border border-line bg-base px-4 py-2.5 text-sm font-semibold text-white">
+        <Icon name="shield-check" class="h-4 w-4 text-accent" />
+        {d.switchLabel}
+        <span class="decay-toggle relative h-6 w-11 rounded-full bg-white/20 transition-colors"><span class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"></span></span>
+        <span class="decay-switch-txt w-6 text-left text-xs text-muted">KI</span>
+      </button>
+    </div>
+
+    <div class="grid lg:grid-cols-[18rem_1fr]">
+      <!-- Mérő -->
+      <div class="flex flex-row items-center gap-6 border-b border-line p-6 lg:flex-col lg:justify-center lg:border-r lg:border-b-0 lg:p-8">
+        <div class="relative h-32 w-32 shrink-0 lg:h-44 lg:w-44">
+          <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" aria-hidden="true">
+            <circle cx="60" cy="60" r={R} fill="none" stroke="#2a2a33" stroke-width="10" />
+            <circle class="decay-arc" cx="60" cy="60" r={R} fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray={C.toFixed(1)} stroke-dashoffset="0" style={`--c:${C.toFixed(1)}`} />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="decay-score text-4xl font-bold text-white lg:text-5xl">{scores[0]}</span>
+            <span class="text-[10px] tracking-wider text-muted uppercase">/ 100</span>
+          </div>
+        </div>
+        <div class="lg:text-center">
+          <p class="text-xs tracking-wider text-muted uppercase">Weboldal állapota</p>
+          <p class="decay-verdict mt-1 text-xl font-bold">Kiváló</p>
+          <p class="decay-when mt-1 text-sm text-muted">{d.steps[0]}</p>
+        </div>
+      </div>
+
+      <!-- Állapotsorok -->
+      <ul class="divide-y divide-line">
+        {r.items.map((it, i) => {
+          const [txt, lvl] = d.rows[i].states[0];
+          return (
+            <li class="decay-row grid grid-cols-[auto_1fr] items-start gap-x-4 sm:items-center gap-y-2 px-5 py-4 sm:grid-cols-[auto_1fr_auto] md:px-6" data-row={i} data-level={lvl}>
+              <span class="decay-ic flex h-11 w-11 items-center justify-center rounded-xl transition-colors"><Icon name={it.icon} class="h-5 w-5" /></span>
+              <div class="min-w-0">
+                <h3 class="font-semibold text-white">{it.title}</h3>
+                <p class="mt-0.5 text-sm leading-relaxed text-muted">{it.text}</p>
+              </div>
+              <div class="col-span-2 flex items-center gap-3 sm:col-span-1 sm:w-56 sm:flex-col sm:items-end sm:gap-1.5">
+                <span class="decay-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"><span class="h-1.5 w-1.5 rounded-full bg-current"></span><span class="decay-lbl">{labels[lvl]}</span></span>
+                <span class="decay-val text-sm font-medium text-white/90 sm:text-right">{txt}</span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+  <p class="mt-4 text-center text-xs text-muted">{d.note}</p>
+</div>
+
+<style>
+  .decay-thumb { left: 0.25rem; width: calc((100% - 0.5rem - 0.75rem) / 4); background: #ff4d2e; box-shadow: 0 8px 24px -8px rgb(255 77 46 / 0.7); transform: translateX(calc(var(--i, 0) * (100% + 0.25rem))); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  .decay-step[aria-checked='true'] { color: #fff; }
+  .decay[data-on='true'] .decay-thumb { background: #34d399; box-shadow: 0 8px 24px -8px rgb(52 211 153 / 0.7); }
+  .decay[data-on='true'] .decay-step[aria-checked='true'] { color: #0b0b0f; }
+
+  .decay-switch[aria-checked='true'] { border-color: rgb(52 211 153 / 0.5); }
+  .decay-switch[aria-checked='true'] .decay-toggle { background: #34d399; }
+  .decay-switch[aria-checked='true'] .decay-toggle > span { transform: translateX(1.25rem); }
+  .decay-switch[aria-checked='true'] .decay-switch-txt { color: #34d399; }
+  .decay:not(.is-touched) .decay-switch { animation: decay-hint 2.4s ease-in-out infinite; }
+  @keyframes decay-hint { 50% { box-shadow: 0 0 0 5px rgb(52 211 153 / 0.15); } }
+
+  .decay-arc { stroke: var(--arc, #34d399); stroke-dashoffset: var(--off, 0); transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.5s ease; }
+  .decay-verdict { color: var(--arc, #34d399); transition: color 0.5s ease; }
+
+  .decay-row { transition: background 0.5s ease; }
+  .decay-row[data-level='ok'] .decay-ic { background: rgb(52 211 153 / 0.12); color: #34d399; }
+  .decay-row[data-level='ok'] .decay-pill { background: rgb(52 211 153 / 0.12); color: #34d399; }
+  .decay-row[data-level='warn'] .decay-ic { background: rgb(251 191 36 / 0.12); color: #fbbf24; }
+  .decay-row[data-level='warn'] .decay-pill { background: rgb(251 191 36 / 0.12); color: #fbbf24; }
+  .decay-row[data-level='bad'] { background: linear-gradient(90deg, rgb(248 113 113 / 0.08), transparent 70%); }
+  .decay-row[data-level='bad'] .decay-ic { background: rgb(248 113 113 / 0.15); color: #f87171; animation: decay-shake 2.6s ease-in-out infinite; }
+  .decay-row[data-level='bad'] .decay-pill { background: rgb(248 113 113 / 0.15); color: #f87171; }
+  .decay-val.is-changed { animation: decay-flash 0.6s ease; }
+  @keyframes decay-flash { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes decay-shake { 0%, 88%, 100% { transform: none; } 91% { transform: rotate(-8deg); } 94% { transform: rotate(8deg); } 97% { transform: rotate(-4deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .decay-row[data-level='bad'] .decay-ic, .decay:not(.is-touched) .decay-switch { animation: none; }
+  }
+</style>
+
+<script>
+  type Lvl = 'ok' | 'warn' | 'bad';
+  document.querySelectorAll<HTMLElement>('.decay').forEach((root) => {
+    const { rows, scores } = JSON.parse(root.dataset.json || '{}') as { rows: { states: [string, Lvl][]; maintained: string }[]; scores: number[] };
+    const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('.decay-step'));
+    const sw = root.querySelector<HTMLButtonElement>('.decay-switch')!;
+    const arc = root.querySelector<SVGCircleElement>('.decay-arc')!;
+    const scoreEl = root.querySelector<HTMLElement>('.decay-score')!;
+    const verdict = root.querySelector<HTMLElement>('.decay-verdict')!;
+    const when = root.querySelector<HTMLElement>('.decay-when')!;
+    const C = parseFloat(arc.style.getPropertyValue('--c'));
+    const labels: Record<Lvl, string> = { ok: 'Rendben', warn: 'Figyelem', bad: 'Hiba' };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let step = 0;
+    let on = false;
+    let timer: number | undefined;
+    let shown = scores[0];
+
+    const animateScore = (to: number) => {
+      const from = shown;
+      shown = to;
+      if (reduce) { scoreEl.textContent = String(to); return; }
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - t0) / 700);
+        scoreEl.textContent = String(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    const render = () => {
+      root.dataset.step = String(step);
+      root.dataset.on = String(on);
+      root.style.setProperty('--i', String(step));
+      steps.forEach((b, k) => b.setAttribute('aria-checked', String(k === step)));
+      sw.setAttribute('aria-checked', String(on));
+      sw.querySelector('.decay-switch-txt')!.textContent = on ? 'BE' : 'KI';
+      const score = on ? 98 + Math.min(step, 2) : scores[step];
+      const color = score >= 80 ? '#34d399' : score >= 40 ? '#fbbf24' : '#f87171';
+      root.style.setProperty('--arc', color);
+      root.style.setProperty('--off', String(C * (1 - score / 100)));
+      verdict.textContent = score >= 80 ? 'Kiváló' : score >= 40 ? 'Romlik' : 'Kritikus';
+      when.textContent = steps[step].dataset.label || '';
+      animateScore(score);
+      root.querySelectorAll<HTMLElement>('.decay-row').forEach((row) => {
+        const r = rows[Number(row.dataset.row)];
+        const [txt, lvl] = on ? [r.maintained, 'ok' as Lvl] : r.states[step];
+        const val = row.querySelector<HTMLElement>('.decay-val')!;
+        if (val.textContent !== txt) { val.textContent = txt; val.classList.remove('is-changed'); void val.offsetWidth; val.classList.add('is-changed'); }
+        row.dataset.level = lvl;
+        row.querySelector('.decay-lbl')!.textContent = labels[lvl];
+      });
+    };
+    const stop = () => { root.classList.add('is-touched'); window.clearInterval(timer); };
+
+    steps.forEach((b, k) => b.addEventListener('click', () => { stop(); step = k; render(); }));
+    sw.addEventListener('click', () => { stop(); on = !on; render(); });
+    render();
+
+    if (reduce) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting && timer === undefined && !root.classList.contains('is-touched')) {
+          // végigmegy az időn, a végén bekapcsolja a karbantartást, majd elölről
+          timer = window.setInterval(() => {
+            if (on) { on = false; step = 0; } else if (step === steps.length - 1) { on = true; } else { step += 1; }
+            render();
+          }, 2600);
+        }
+      });
+    }, { threshold: 0.4 });
+    io.observe(root);
+  });
+</script>

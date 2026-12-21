@@ -1,0 +1,172 @@
+/*
+ * ============================================================================
+ *  WEBOLDALTMOST WIDGETEK STÍLUSA (astro-kit)
+ *  Űrlapok, időpontfoglaló, sütisáv, chat buborék, popupok, blog szöveg,
+ *  jogi dokumentumok, készítői sáv – a weboldal arculatához igazítva.
+ *  Változók listája: a kit README „11. Stílusváltozók” fejezete.
+ * ============================================================================
+ */
+
+/* ---------- Időpontfoglaló widget ---------- */
+.wmb-root {
+  --bk-font: 'Poppins', sans-serif;
+  --bk-accent: #ff4d2e;
+  --bk-accent-hover: #e03a1d;
+  --bk-accent-soft: rgb(255 77 46 / 0.14);
+  --bk-accent-text: #ffffff;
+  --bk-ink: #ffffff;
+  --bk-muted: #a3a3ad;
+  --bk-border: #2a2a33;
+  --bk-surface: #131318;
+  --bk-soft: #1b1b22;
+  --bk-dark: #0b0b0f;
+  --bk-dark-text: #ffffff;
+  --bk-error: #f87171;
+  --bk-radius: 12px;
+  --bk-radius-lg: 18px;
+}
+
+/* ---------- Sütisáv ---------- */
+.wm-cc {
+  --wm-cc-bg: #131318;
+  --wm-cc-text: #ffffff;
+  --wm-cc-muted: #a3a3ad;
+  --wm-cc-border: #2a2a33;
+  --wm-cc-accent: #ff4d2e;
+  --wm-cc-accent-text: #ffffff;
+  --wm-cc-radius: 18px;
+  --wm-cc-font: 'Poppins', sans-serif;
+  --wm-cc-width: 440px;
+  --wm-cc-offset: 16px;
+  --wm-cc-shadow: 0 20px 60px rgb(0 0 0 / 0.55);
+}
+.wm-cc .wm-cc-btn { border-radius: 999px; }
+
+/* ---------- Chat buborék ---------- */
+.wm-chat {
+  --wm-chat-accent: #ff4d2e;
+  --wm-chat-accent-text: #ffffff;
+  --wm-chat-bg: #131318;
+  --wm-chat-text: #ffffff;
+  --wm-chat-muted: #a3a3ad;
+  --wm-chat-border: #2a2a33;
+  --wm-chat-soft: #1b1b22;
+  --wm-chat-radius: 18px;
+  --wm-chat-font: 'Poppins', sans-serif;
+  --wm-chat-width: 370px;
+  --wm-chat-offset: 20px;
+  --wm-chat-shadow: 0 20px 60px rgb(0 0 0 / 0.55);
+}
+/* Mobilon a chat ne takarja a lenti CTA sávot */
+@media (max-width: 767px) {
+  .has-mobile-cta .wm-chat { --wm-chat-offset: 84px; }
+}
+
+/* ---------- Popupok ---------- */
+.wm-pop {
+  --wm-pop-accent: #ff4d2e;
+  --wm-pop-accent-text: #ffffff;
+  --wm-pop-bg: #131318;
+  --wm-pop-text: #ffffff;
+  --wm-pop-muted: #a3a3ad;
+  --wm-pop-border: #2a2a33;
+  --wm-pop-soft: #1b1b22;
+  --wm-pop-radius: 22px;
+  --wm-pop-font: 'Poppins', sans-serif;
+  --wm-pop-overlay: rgb(5 5 8 / 0.72);
+  --wm-pop-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+}
+.wm-pop .wm-pop-button { border-radius: 999px; }
+
+/* ---------- Blog szövege ---------- */
+html .wm-prose {
+  --wm-blog-accent: #ff8b6b;
+  --wm-blog-accent-soft: rgb(255 77 46 / 0.08);
+  --wm-blog-text: #c9c9d1;
+  --wm-blog-muted: #a3a3ad;
+  --wm-blog-border: #2a2a33;
+  --wm-blog-heading-font: 'Poppins', sans-serif;
+  --wm-blog-radius: 16px;
+}
+.wm-prose h2, .wm-prose h3, .wm-prose h4 { color: #fff; font-weight: 700; }
+.wm-prose strong { color: #fff; }
+.wm-prose code { background: #1b1b22; border: 1px solid #2a2a33; border-radius: 6px; padding: 0.1em 0.4em; font-size: 0.9em; }
+.wm-prose blockquote { color: #fff; }
+.wm-prose img { border-radius: var(--wm-blog-radius); }
+.wm-prose hr { border: 0; border-top: 1px solid #2a2a33; margin: 2.5em 0; }
+.wm-prose .wm-cta { border: 1px solid rgb(255 77 46 / 0.3); border-radius: 20px; }
+.wm-prose .wm-cta-button { border-radius: 999px; }
+.wm-prose .wm-faq-item { border-color: #2a2a33; }
+.wm-prose table th { color: #fff; }
+
+/* ---------- Űrlapok (nincs változó – osztályokra írunk, egy szinttel erősebben) ---------- */
+.site-form .wm-form { max-width: none; gap: 16px; }
+.site-form .wm-form label,
+.site-form .wm-form legend { color: #fff; font-weight: 500; font-size: 0.9rem; }
+.site-form .wm-form input:not([type='checkbox']):not([type='radio']),
+.site-form .wm-form textarea,
+.site-form .wm-form select {
+  background: #0b0b0f;
+  border: 1px solid #2a2a33;
+  border-radius: 12px;
+  color: #fff;
+  padding: 13px 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.site-form .wm-form input::placeholder,
+.site-form .wm-form textarea::placeholder { color: #6b6b75; }
+.site-form .wm-form input:not([type='checkbox']):not([type='radio']):focus,
+.site-form .wm-form textarea:focus,
+.site-form .wm-form select:focus {
+  outline: none;
+  border-color: #ff4d2e;
+  box-shadow: 0 0 0 4px rgb(255 77 46 / 0.15);
+}
+.site-form .wm-form select option { background: #131318; }
+.site-form .wm-form .wm-check { color: #c9c9d1; font-weight: 400; font-size: 0.875rem; }
+.site-form .wm-form .wm-check input { accent-color: #ff4d2e; margin-top: 3px; }
+.site-form .wm-form .wm-help { color: #a3a3ad; opacity: 1; }
+.site-form .wm-form .wm-heading strong { color: #fff; }
+.site-form .wm-form .wm-error { color: #f87171; }
+.site-form .wm-form button[type='submit'] {
+  width: 100%;
+  background: #ff4d2e;
+  color: #fff;
+  border-radius: 999px;
+  padding: 15px 24px;
+  font-weight: 600;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.site-form .wm-form button[type='submit']:hover {
+  background: #e03a1d;
+  box-shadow: 0 0 30px 6px rgb(255 77 46 / 0.35);
+}
+.site-form .wm-message { background: rgb(52 211 153 / 0.1); color: #a7f3d0; border: 1px solid rgb(52 211 153 / 0.3); border-radius: 14px; }
+.site-form .wm-message.wm-fail { background: rgb(248 113 113 / 0.1); color: #fecaca; border-color: rgb(248 113 113 / 0.3); }
+
+/* Hírlevél űrlap: egysoros elrendezés szélesebb kijelzőn */
+@media (min-width: 640px) {
+  .site-form--inline .wm-form { grid-template-columns: 1fr auto; align-items: end; }
+  .site-form--inline .wm-form > * { grid-column: auto; }
+  .site-form--inline .wm-form > .wm-message,
+  .site-form--inline .wm-form > .wm-field:has(.wm-check),
+  .site-form--inline .wm-form > .wm-heading,
+  .site-form--inline .wm-form > .cf-turnstile { grid-column: 1 / -1; }
+  .site-form--inline .wm-form button[type='submit'] { width: auto; }
+}
+
+/* ---------- Jogi dokumentumok a platformról ---------- */
+.wm-legal { color: #a3a3ad; line-height: 1.75; }
+.wm-legal h2 { color: #fff; font-size: 1.5rem; font-weight: 700; margin: 2em 0 0.6em; }
+.wm-legal h3 { color: #fff; font-size: 1.125rem; font-weight: 600; margin: 1.5em 0 0.5em; }
+.wm-legal p, .wm-legal ul { margin: 0 0 1em; }
+.wm-legal ul { list-style: disc; padding-left: 1.25rem; }
+.wm-legal a { color: #ff8b6b; }
+.wm-legal table { width: 100%; border-collapse: collapse; margin: 0 0 1.5em; font-size: 0.9rem; }
+.wm-legal th, .wm-legal td { padding: 0.6rem 0.75rem; border: 1px solid #2a2a33; text-align: left; vertical-align: top; }
+.wm-legal th { color: #fff; background: #131318; }
+.wm-legal thead tr:has(th:empty) { display: none; }
+.wm-legal code { font-size: 0.9em; color: #fff; }
+
+/* ---------- Készítői sáv ---------- */
+:root { --wm-credit-color: #ffe500; }

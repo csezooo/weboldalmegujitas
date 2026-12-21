@@ -1,0 +1,20 @@
+---
+/** Böngészőablak keret (makettekhez, képernyőképekhez) */
+interface Props { url?: string; class?: string; aspect?: string }
+const { url = 'weboldalad.hu', class: className, aspect = '16 / 10' } = Astro.props;
+---
+
+<div data-keep-bg class:list={['overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8)]', className]}>
+  <div class="flex items-center gap-2 border-b border-line bg-surface-2/80 px-4 py-2.5">
+    <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span>
+    <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></span>
+    <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
+    <span class="ml-3 flex flex-1 items-center gap-2 truncate rounded-md bg-base/80 px-3 py-1 text-[11px] text-muted">
+      <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0 text-success" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      {url}
+    </span>
+  </div>
+  <div class="relative w-full" style={`aspect-ratio:${aspect}`}>
+    <slot />
+  </div>
+</div>

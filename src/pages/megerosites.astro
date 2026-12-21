@@ -1,38 +1,61 @@
 ---
-import Layout from '../layouts/Layout.astro'
+/** Köszönő / megerősítő oldal – ide irányítunk sikeres űrlapküldés után (src/wm.config.ts → FORM_SUCCESS_REDIRECT). noindex. */
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/ui/Icon.astro';
+import BlogCard from '../components/blog/BlogCard.astro';
+import { CONFIRM as C } from '../content/pages';
+import { getPosts } from '../lib/blog';
+
+const posts = await getPosts({ limit: 3 });
 ---
 
-<Layout title="Megerősítés | weboldalmegujitas.hu" description="Kapcsolatfelvétel megerősítés">
-  <section class="bg-base pt-52 pb-50">
-    <div class="mx-auto max-w-3xl px-6 text-center">
-      <h1 class="mt-3 text-4xl font-bold text-white md:text-5xl">Megerősítés</h1>
-      <p class="mt-5 text-muted">
-        Köszönjük, hogy felvetted velünk a kapcsolatot. Árajánlat kérésedet megkaptuk, hamarosan emailben jelentkezünk a részletekkel!
-      </p>
+<Layout title="Köszönjük, megkaptuk!" description="Sikeres küldés – hamarosan jelentkezünk." path="/megerosites/" noindex>
+  <section class="relative overflow-hidden pt-36 pb-24 md:pt-44">
+    <div class="glow-blob -top-20 left-1/2 h-[30rem] w-[40rem] -translate-x-1/2 opacity-70"></div>
+    <div class="container-x relative max-w-3xl text-center">
+      <div class="confirm-check mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-success/15 text-success shadow-[0_0_60px_rgba(52,211,153,0.35)]">
+        <svg viewBox="0 0 52 52" class="h-12 w-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="check-path" d="M14 27l8 8 16-17" /></svg>
+      </div>
+      <h1 id="confirm-title" class="mt-8 text-4xl font-bold text-white md:text-5xl">{C.variants.ajanlat.title}</h1>
+      <p id="confirm-text" class="mx-auto mt-5 max-w-xl text-lg text-muted">{C.variants.ajanlat.text}</p>
 
-    <div class="mt-10 flex flex-wrap items-center justify-center gap-6">        
-        <a
-          href="mailto:info@weboldalmegujitas.hu"
-          class="flex items-center gap-3 rounded-full border border-line px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:border-accent hover:text-accent"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-          info@weboldalmegujitas.hu
-        </a>
-
-        <a
-          href="https://www.facebook.com/weboldalmegujitas.hu"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center gap-3 rounded-full border border-line px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:border-accent hover:text-accent"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0022 12z" />
-          </svg>
-          Facebook
-        </a>
+      <ol class="mt-14 grid gap-4 text-left sm:grid-cols-3">
+        {C.next.map((n, i) => (
+          <li class="card p-5" data-reveal style={`--reveal-delay:${i * 80}ms`}>
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10 text-accent"><Icon name={n.icon} class="h-5 w-5" /></span>
+            <p class="mt-4 font-semibold text-white">{n.title}</p>
+            <p class="mt-1 text-sm text-muted">{n.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-12 flex flex-wrap justify-center gap-3">
+        <a href="/munkaink/" class="btn-primary">Addig nézd meg a munkáinkat<Icon name="arrow-right" class="h-4 w-4" /></a>
+        <a href="/" class="btn-ghost">Vissza a főoldalra</a>
       </div>
     </div>
   </section>
+
+  {posts.length > 0 && (
+    <section class="border-t border-line py-20">
+      <div class="container-x">
+        <h2 class="text-2xl font-bold text-white">Olvasnivaló, amíg vársz</h2>
+        <div class="flow-3 mt-8">{posts.map((p) => <BlogCard post={p} />)}</div>
+      </div>
+    </section>
+  )}
 </Layout>
+
+<script is:inline define:vars={{ variants: C.variants }}>
+  var t = new URLSearchParams(location.search).get('tipus');
+  if (t && variants[t]) {
+    document.getElementById('confirm-title').textContent = variants[t].title;
+    document.getElementById('confirm-text').textContent = variants[t].text;
+  }
+</script>
+
+<style>
+  .check-path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: check 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards 0.3s; }
+  @keyframes check { to { stroke-dashoffset: 0; } }
+  .confirm-check { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  @keyframes pop-in { from { transform: scale(0.6); opacity: 0; } }
+</style>
