@@ -1,0 +1,152 @@
+---
+/** ESETTANULMÁNY – a szövegek: src/content/projects.ts */
+import Layout from '../../layouts/Layout.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import Icon from '../../components/ui/Icon.astro';
+import BrowserFrame from '../../components/graphics/BrowserFrame.astro';
+import ProjectCard from '../../components/sections/ProjectCard.astro';
+import ProcessTimeline from '../../components/sections/ProcessTimeline.astro';
+import { PROJECTS, type Project } from '../../content/projects';
+import { caseStudyNode } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+
+const { project: p } = Astro.props as { project: Project };
+const path = `/munkaink/${p.slug}/`;
+const crumbs = [{ name: 'Munkáink', href: '/munkaink/' }, { name: p.name, href: path }];
+const idx = PROJECTS.findIndex((x) => x.slug === p.slug);
+const next = PROJECTS[(idx + 1) % PROJECTS.length];
+const others = PROJECTS.filter((x) => x.slug !== p.slug).slice(0, 2);
+const domain = p.url ? new URL(p.url).hostname.replace(/^www\./, '') : `${p.slug}.hu`;
+const schema = [caseStudyNode({ path, title: p.seoTitle, description: p.seoDescription, image: p.image.src, client: p.name, industry: p.industry, url: p.url })];
+---
+
+<Layout title={p.seoTitle} description={p.seoDescription} path={path} breadcrumbs={crumbs} image={p.image.src} imageAlt={p.image.alt} ogType="article" schema={schema} cta={{ title: 'Neked is elkelne egy hasonló megújítás?' }}>
+  <!-- Fejléc -->
+  <section class="relative overflow-hidden border-b border-line pt-32 pb-20 md:pt-40">
+    <div class="glow-blob -top-40 -right-40 h-[30rem] w-[30rem]"></div>
+    <div class="container-x relative">
+      <div class="grid items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
+        <div data-reveal>
+          <h1 class="text-4xl font-bold tracking-tight text-white md:text-6xl">{p.name}</h1>
+          <p class="mt-5 text-xl leading-relaxed text-muted">{p.summary}</p>
+          <dl class="mt-8 grid gap-4 text-sm sm:grid-cols-2">
+            <div class="rounded-2xl border border-line bg-surface/70 p-4"><dt class="text-xs text-muted">Iparág</dt><dd class="mt-1 font-medium text-white">{p.industry}</dd></div>
+            {p.location ? (
+              <div class="rounded-2xl border border-line bg-surface/70 p-4"><dt class="text-xs text-muted">Helyszín</dt><dd class="mt-1 font-medium text-white">{p.location}</dd></div>
+            ) : (
+              <div class="rounded-2xl border border-line bg-surface/70 p-4"><dt class="text-xs text-muted">Szolgáltatás</dt><dd class="mt-1 font-medium text-white">{p.services}</dd></div>
+            )}
+          </dl>
+          {p.url && (
+            <a href={p.url} target="_blank" rel="noopener" class="btn-ghost mt-8">Megnézem az élő oldalt <Icon name="arrow-up-right" class="h-4 w-4" /></a>
+          )}
+        </div>
+        <div data-reveal style="--reveal-delay:150ms">
+          <BrowserFrame url={domain} aspect="3 / 2">
+            <img src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="eager" fetchpriority="high" decoding="async" class="img-frame absolute inset-0 h-full w-full object-cover" />
+          </BrowserFrame>
+        </div>
+      </div>
+
+      <!-- Eredmények -->
+      <div class:list={['mt-16 grid gap-px overflow-hidden rounded-3xl border border-line bg-line', p.stats.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3']} data-reveal>
+        {p.stats.map((s) => (
+          <div class="bg-surface px-6 py-8 text-center">
+            <p class="text-4xl font-bold text-accent-soft"><span data-count={s.value} data-suffix={s.suffix ?? ''}>{s.value.toLocaleString('hu-HU')}{s.suffix}</span></p>
+            <p class="mt-2 text-sm text-muted">{s.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Blokkok -->
+  {p.blocks.map((b, i) => (
+    <section class:list={['py-20', i % 2 === 1 && 'border-y border-line bg-surface/30']}>
+      <div class="container-x max-w-5xl">
+        {b.type === 'text' && (
+          <div class="grid gap-10 md:grid-cols-[1fr_2fr]">
+            <div data-reveal><p class="eyebrow">{b.eyebrow}</p><h2 class="mt-3 text-2xl font-bold text-white md:text-3xl">{b.title}</h2></div>
+            <div class="space-y-4 leading-relaxed text-muted" data-reveal style="--reveal-delay:100ms">{b.paragraphs.map((t) => <p>{t}</p>)}</div>
+          </div>
+        )}
+        {b.type === 'cards' && (
+          <>
+            <SectionHeading eyebrow={b.eyebrow} title={b.title} lead={b.intro} align="left" />
+            <div class:list={['mt-10 grid gap-4', b.items.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3']}>
+              {b.items.map((c, k) => (
+                <div class="card p-6" data-reveal style={`--reveal-delay:${k * 70}ms`}>
+                  <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10 text-accent"><Icon name={c.icon} class="h-5 w-5" /></span>
+                  <h3 class="mt-4 font-semibold text-white">{c.title}</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-muted">{c.text}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {b.type === 'steps' && (
+          <div class="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+            <SectionHeading eyebrow={b.eyebrow} title={b.title} lead={b.intro} align="left" />
+            <ProcessTimeline steps={b.items} />
+          </div>
+        )}
+        {b.type === 'checklist' && (
+          <div class="relative overflow-hidden rounded-3xl border border-accent/30 bg-base p-8 sm:p-10" data-reveal>
+            <div class="glow-blob -top-24 -right-24 h-60 w-60 opacity-60"></div>
+            <div class="relative">
+              <p class="eyebrow">{b.eyebrow}</p>
+              <h2 class="mt-2 text-2xl font-bold text-white md:text-3xl">{b.title}</h2>
+              {b.intro && <p class="mt-4 max-w-3xl text-muted">{b.intro}</p>}
+              <ul class="mt-7 grid gap-3 md:grid-cols-2">
+                {b.items.map((it, k) => <li class:list={['flex items-start gap-3 text-sm text-white/90', b.items.length % 2 === 1 && k === b.items.length - 1 && 'md:col-span-2']}><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15"><Icon name="check" class="h-3 w-3 text-accent" strokeWidth={3} /></span>{it}</li>)}
+              </ul>
+              {b.note && <p class="mt-7 rounded-xl border border-line bg-surface px-5 py-4 text-sm text-muted">{b.note}</p>}
+            </div>
+          </div>
+        )}
+        {b.type === 'highlight' && (
+          <div class="relative overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-br from-surface to-base p-8 sm:p-10" data-reveal>
+            <Icon name="sparkles" class="absolute -right-6 -bottom-6 h-40 w-40 text-accent/10" strokeWidth={1} />
+            <p class="eyebrow">{b.eyebrow}</p>
+            <h2 class="mt-2 text-2xl font-bold text-white md:text-3xl">{b.title}</h2>
+            <p class="relative mt-4 max-w-3xl leading-relaxed text-muted">{b.text}</p>
+          </div>
+        )}
+        {b.type === 'quote' && (
+          <figure data-reveal>
+            <Icon name="quote" class="h-10 w-10 text-accent" />
+            <blockquote class="mt-6 border-l-2 border-accent pl-6 text-xl font-medium leading-relaxed text-white md:text-2xl">„{b.quote}”</blockquote>
+            {b.text && <figcaption class="mt-6 max-w-3xl leading-relaxed text-muted">{b.text}</figcaption>}
+          </figure>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <!-- Kapcsolódó szolgáltatások + következő -->
+  <section class="border-t border-line py-20">
+    <div class="container-x">
+      <div class="flex flex-wrap items-center gap-3" data-reveal>
+        <span class="text-sm text-muted">Kapcsolódó szolgáltatások:</span>
+        {p.related.map((r) => <a href={r.href} class="rounded-full border border-line px-4 py-2 text-sm text-white/85 transition-colors hover:border-accent hover:text-white">{r.label}</a>)}
+        <a href="/" class="rounded-full border border-line px-4 py-2 text-sm text-white/85 transition-colors hover:border-accent hover:text-white">Weboldal megújítás</a>
+      </div>
+
+      <a href={`/munkaink/${next.slug}/`} class="group mt-12 flex items-center justify-between gap-6 rounded-3xl border border-line bg-surface p-8 transition-colors hover:border-accent/40" data-reveal>
+        <div>
+          <p class="text-xs tracking-[0.16em] text-muted uppercase">Következő esettanulmány</p>
+          <p class="mt-2 text-2xl font-bold text-white">{next.name}</p>
+          <p class="mt-1 text-sm text-muted">{next.summary}</p>
+        </div>
+        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform group-hover:translate-x-1"><Icon name="arrow-right" class="h-5 w-5" /></span>
+      </a>
+
+      <h2 class="mt-20 text-2xl font-bold text-white" data-reveal>További munkáink</h2>
+      <div class="mt-8 grid gap-6 md:grid-cols-2">{others.map((o) => <ProjectCard project={o} />)}</div>
+    </div>
+  </section>
+
+</Layout>

@@ -1,0 +1,20 @@
+---
+import type { Faq } from '../../lib/seo';
+import Icon from './Icon.astro';
+interface Props { items: Faq[]; openFirst?: boolean }
+const { items, openFirst = false } = Astro.props;
+---
+
+<div class="space-y-3">
+  {items.map((f, i) => (
+    <details class="group card overflow-hidden transition-colors open:border-accent/40" open={openFirst && i === 0} data-reveal style={`--reveal-delay:${Math.min(i, 6) * 50}ms`}>
+      <summary class="flex cursor-pointer items-center justify-between gap-6 px-6 py-5 text-left font-semibold text-white">
+        <h3 class="text-[1rem]">{f.q}</h3>
+        <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-accent transition-transform duration-300">
+          <Icon name="plus" class="h-4 w-4" />
+        </span>
+      </summary>
+      <div class="prose-site px-6 pb-6 text-sm" set:html={f.a} />
+    </details>
+  ))}
+</div>

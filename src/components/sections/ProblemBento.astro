@@ -1,0 +1,164 @@
+---
+/** „A régi weboldalad többet árt” – 4 animált grafikás kártya (bento). Szövegek: src/content/home.ts → problems */
+import { HOME } from '../../content/home';
+import Icon from '../ui/Icon.astro';
+import MockSite from '../graphics/MockSite.astro';
+const items = HOME.problems.items;
+const span = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'];
+---
+
+<div class="bento grid gap-5 md:grid-cols-2 lg:grid-cols-12">
+  {items.map((p, i) => (
+    <article class:list={['bento-card group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-colors duration-300 hover:border-accent/40', span[i]]} data-reveal style={`--reveal-delay:${(i % 2) * 90}ms`}>
+      <div class="bento-visual relative h-60 overflow-hidden border-b border-line bg-gradient-to-br from-surface-2 to-base" aria-hidden="true">
+
+        {p.visual === 'speed' && (
+          <div class="absolute inset-0 grid grid-cols-2 gap-4 p-5">
+            <div data-keep-bg class="flex flex-col justify-center rounded-2xl border border-line bg-base/80 p-4">
+              <div class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-[#ff5f57]"></i><i class="h-2 w-2 rounded-full bg-[#febc2e]"></i><i class="h-2 w-2 rounded-full bg-[#28c840]"></i></div>
+              <div class="mt-5 flex items-center gap-3">
+                <span class="spin h-8 w-8 rounded-full border-[3px] border-line border-t-accent"></span>
+                <div>
+                  <p class="text-[11px] text-muted">Betöltés…</p>
+                  <p class="whitespace-nowrap font-mono text-lg font-bold text-white sm:text-xl"><span class="tick" data-max="48">0,0</span> mp</p>
+                </div>
+              </div>
+              <div class="mt-4 h-2 overflow-hidden rounded-full bg-line"><div class="load-bar h-full rounded-full bg-gradient-to-r from-accent to-accent-soft"></div></div>
+              <p class="leave mt-3 text-[11px] font-semibold text-[#f87171]">↩ A látogató továbbállt</p>
+            </div>
+            <div data-keep-bg class="flex flex-col rounded-2xl border border-line bg-base/80 p-4">
+              <p class="text-[11px] text-muted">Lepattanási esély</p>
+              <div class="mt-2 flex flex-1 items-end justify-around gap-2">
+                {[['1 mp', 18, 'alap'], ['3 mp', 42, '+32%'], ['5 mp', 82, '+90%']].map(([l, h, v], k) => (
+                  <div class="flex h-full flex-1 flex-col items-center justify-end">
+                    <span class:list={['text-[11px] font-bold', k === 2 ? 'text-[#f87171]' : k === 1 ? 'text-amber-300' : 'text-success']}>{v}</span>
+                    <div class:list={['bar mt-1 w-full max-w-10 rounded-t-lg', k === 2 ? 'bg-gradient-to-t from-[#f87171]/40 to-[#f87171]' : k === 1 ? 'bg-gradient-to-t from-amber-300/30 to-amber-300' : 'bg-gradient-to-t from-success/30 to-success']} style={`--h:${h}%;--d:${k * 0.2}s`}></div>
+                    <span class="mt-1.5 text-[11px] text-muted">{l}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {p.visual === 'design' && (
+          <div class="absolute inset-0 flex items-center justify-center p-5">
+            <div class="relative w-[78%] -rotate-3 overflow-hidden rounded-xl border border-line shadow-2xl" style="aspect-ratio:16/10">
+              <MockSite variant="old" />
+            </div>
+            <div data-keep-bg class="absolute right-4 bottom-4 rounded-2xl border border-line bg-base/95 p-3 text-center shadow-xl backdrop-blur">
+              <svg viewBox="0 0 100 56" class="h-12 w-24">
+                <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="#2a2a33" stroke-width="9" stroke-linecap="round" />
+                <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="url(#trust)" stroke-width="9" stroke-linecap="round" />
+                <defs><linearGradient id="trust"><stop offset="0" stop-color="#f87171" /><stop offset=".5" stop-color="#fbbf24" /><stop offset="1" stop-color="#34d399" /></linearGradient></defs>
+                <line class="needle" x1="50" y1="50" x2="50" y2="14" stroke="#fff" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="50" cy="50" r="5" fill="#fff" />
+              </svg>
+              <p class="text-[11px] font-semibold text-[#f87171]">Bizalom: alacsony</p>
+            </div>
+          </div>
+        )}
+
+        {p.visual === 'mobile' && (
+          <div class="absolute inset-0 flex items-center justify-center gap-20 pr-16 sm:pr-4">
+            <div class="relative h-52 w-28 rounded-[1.4rem] border-[3px] border-white/20 bg-[#e9e4d8] p-1.5 shadow-2xl">
+              <div class="mx-auto mb-1 h-1 w-8 rounded-full bg-black/30"></div>
+              <div class="overflow-visible">
+                <div class="overflow-mob relative -mr-16 h-5 rounded-sm bg-[#1e3a7a] px-1 text-[7px] leading-5 font-bold whitespace-nowrap text-[#ffef5c]">Kovács és Társa Kft. hivatalos honlapja</div>
+                <div class="mt-1 flex gap-0.5"><span class="h-2 w-6 bg-[#c9d4ee]"></span><span class="h-2 w-6 bg-[#c9d4ee]"></span><span class="h-2 w-6 bg-[#c9d4ee]"></span><span class="-mr-10 h-2 w-10 bg-[#c9d4ee]"></span></div>
+                <div class="mt-2 space-y-1">{[90, 100, 80, 95, 70].map((w) => <div class="h-1 rounded bg-black/25" style={`width:${w}%`}></div>)}</div>
+                <div class="overflow-mob relative mt-2 -mr-12 h-14 rounded bg-[#ccc] text-center text-[16px] leading-[3.5rem] text-[#c00]">✕</div>
+                <div class="mt-2 space-y-1">{[100, 85, 92].map((w) => <div class="h-1 rounded bg-black/25" style={`width:${w}%`}></div>)}</div>
+                <div class="mt-2 h-4 w-24 rounded-sm bg-[#3b5ba5] text-center text-[6px] leading-4 text-white">Kattintson ide a folytatáshoz</div>
+              </div>
+              <span class="swipe absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-accent-soft">⟷</span>
+            </div>
+            <ul class="hidden space-y-2 text-[11px] font-medium text-white/80 sm:block">
+              <li class="flex items-center gap-2"><i class="h-1.5 w-1.5 rounded-full bg-[#f87171]"></i>Kilógó elemek</li>
+              <li class="flex items-center gap-2"><i class="h-1.5 w-1.5 rounded-full bg-[#f87171]"></i>Apró, olvashatatlan szöveg</li>
+              <li class="flex items-center gap-2"><i class="h-1.5 w-1.5 rounded-full bg-[#f87171]"></i>Vízszintes görgetés</li>
+              <li class="flex items-center gap-2"><i class="h-1.5 w-1.5 rounded-full bg-[#f87171]"></i>Elérhetetlen gombok</li>
+            </ul>
+          </div>
+        )}
+
+        {p.visual === 'leads' && (
+          <div class="absolute inset-0 grid grid-cols-[1.3fr_1fr] gap-4 p-5">
+            <div data-keep-bg class="relative overflow-hidden rounded-2xl border border-line bg-base/80 p-4">
+              <div class="h-2.5 w-2/3 rounded-full bg-line"></div>
+              <div class="mt-2 h-2.5 w-1/2 rounded-full bg-line"></div>
+              <div class="mt-4 space-y-1.5">{[100, 92, 96, 70, 88].map((w) => <div class="h-1.5 rounded-full bg-line/70" style={`width:${w}%`}></div>)}</div>
+              <span class="q q1 absolute top-6 right-6 flex h-7 w-7 items-center justify-center rounded-full bg-amber-300 text-xs font-bold text-[#0b0b0f]">?</span>
+              <span class="q q2 absolute bottom-6 left-1/3 flex h-7 w-7 items-center justify-center rounded-full bg-amber-300 text-xs font-bold text-[#0b0b0f]">?</span>
+              <svg class="cursor absolute h-5 w-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 9-7 2-3 7z" /></svg>
+              <p class="absolute right-3 bottom-3 rounded-md bg-[#f87171]/15 px-2 py-1 text-[10px] font-semibold text-[#f87171]">Nincs „Ajánlatkérés” gomb</p>
+            </div>
+            <div data-keep-bg class="flex flex-col rounded-2xl border border-line bg-base/80 p-4">
+              <p class="flex items-center gap-2 text-[11px] text-muted"><Icon name="mail" class="h-3.5 w-3.5" />Beérkező megkeresések</p>
+              <p class="mt-2 text-5xl font-bold text-white/90">0</p>
+              <p class="text-[11px] text-muted">ebben a hónapban</p>
+              <div class="mt-auto space-y-1.5 opacity-40">
+                <div class="h-6 rounded-lg border border-dashed border-line"></div>
+                <div class="h-6 rounded-lg border border-dashed border-line"></div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div class="flex flex-1 flex-col p-6 md:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white"><Icon name={p.icon} class="h-5 w-5" /></span>
+            <h3 class="text-xl font-bold text-white">{p.title}</h3>
+          </div>
+          <div class="text-right">
+            <p class="text-3xl font-bold leading-none text-accent-soft">{p.stat}</p>
+            <p class="mt-1 text-[11px] text-muted">{p.statLabel}</p>
+          </div>
+        </div>
+        <p class="mt-4 text-sm leading-relaxed text-muted">{p.text}</p>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .load-bar { width: 0; animation: load 5s cubic-bezier(0.2, 0.8, 0.3, 1) infinite; }
+  @keyframes load { 0% { width: 0; } 60%, 100% { width: 68%; } }
+  .leave { opacity: 0; animation: leave 5s infinite; }
+  @keyframes leave { 0%, 70% { opacity: 0; transform: translateX(-6px); } 78%, 100% { opacity: 1; transform: none; } }
+  .bar { height: 0; transition: height 1.2s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--d); }
+  .bento-card.is-visible .bar { height: var(--h); }
+  .needle { transform-origin: 50px 50px; animation: needle 4s ease-in-out infinite; }
+  @keyframes needle { 0%, 100% { transform: rotate(-58deg); } 40% { transform: rotate(-20deg); } 55% { transform: rotate(-62deg); } }
+  .overflow-mob { outline: 1px dashed #f87171; }
+  .swipe { animation: swipe 1.6s ease-in-out infinite; }
+  @keyframes swipe { 50% { transform: translateX(calc(-50% + 8px)); } }
+  .cursor { animation: wander 7s ease-in-out infinite; top: 30%; left: 20%; }
+  @keyframes wander {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(120px, -20px); }
+    40% { transform: translate(60px, 70px); }
+    60% { transform: translate(170px, 50px); }
+    80% { transform: translate(20px, 30px); }
+    100% { transform: translate(0, 0); }
+  }
+  .q { opacity: 0; animation: q 7s infinite; }
+  .q2 { animation-delay: 3.5s; }
+  @keyframes q { 0%, 15% { opacity: 0; transform: scale(0.5); } 22%, 45% { opacity: 1; transform: none; } 55%, 100% { opacity: 0; } }
+</style>
+
+<script>
+  // Betöltési számláló a „lassú betöltés” kártyán
+  document.querySelectorAll<HTMLElement>('.tick').forEach((el) => {
+    const max = Number(el.dataset.max ?? 48);
+    let n = 0;
+    setInterval(() => {
+      n = n >= max + 2 ? 0 : n + 1;
+      el.textContent = (Math.min(n, max) / 10).toFixed(1).replace('.', ',');
+    }, 100);
+  });
+</script>

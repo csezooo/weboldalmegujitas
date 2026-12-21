@@ -1,0 +1,63 @@
+---
+/** Automatikusan lapozó érvek, folyamatjelzővel és lapozó gombokkal */
+import Icon from '../ui/Icon.astro';
+interface Props { slides: { title: string; text: string }[] }
+const { slides } = Astro.props;
+---
+
+<div class="reasons relative" data-interval="6000">
+  <div class="reasons-track relative min-h-[15rem] sm:min-h-[13rem]">
+    {slides.map((s, i) => (
+      <div class:list={['reason-slide absolute inset-0 flex flex-col justify-center', i === 0 && 'is-active']} role="group" aria-roledescription="dia" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'}>
+        <p class="font-mono text-sm text-accent">{String(i + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</p>
+        <h3 class="mt-3 text-2xl font-bold text-white sm:text-3xl">{s.title}</h3>
+        <p class="mt-3 max-w-md text-[15px] leading-relaxed text-muted">{s.text}</p>
+      </div>
+    ))}
+  </div>
+  <div class="mt-8 flex items-center gap-4">
+    <button type="button" class="reasons-prev flex h-11 w-11 items-center justify-center rounded-full border border-line text-white transition-colors hover:border-accent hover:text-accent" aria-label="Előző érv"><Icon name="arrow-left" class="h-4 w-4" /></button>
+    <button type="button" class="reasons-next flex h-11 w-11 items-center justify-center rounded-full border border-line text-white transition-colors hover:border-accent hover:text-accent" aria-label="Következő érv"><Icon name="arrow-right" class="h-4 w-4" /></button>
+    <div class="flex flex-1 gap-1.5">
+      {slides.map((_, i) => (
+        <button type="button" class="reasons-dot relative h-1 flex-1 overflow-hidden rounded-full bg-line" aria-label={`${i + 1}. érv`} data-index={i}><span class="absolute inset-y-0 left-0 w-0 bg-accent"></span></button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .reason-slide { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
+  .reason-slide.is-active { opacity: 1; transform: none; pointer-events: auto; }
+  .reasons-dot.is-done span { width: 100%; }
+  .reasons-dot.is-current span { animation: fill var(--dur, 6000ms) linear forwards; }
+  .reasons:hover .reasons-dot.is-current span { animation-play-state: paused; }
+  @keyframes fill { to { width: 100%; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.reasons').forEach((root) => {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.reason-slide'));
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('.reasons-dot'));
+    const interval = Number(root.dataset.interval ?? 6000);
+    root.style.setProperty('--dur', `${interval}ms`);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+    const go = (n: number) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.setAttribute('aria-hidden', String(k !== i)); });
+      dots.forEach((d, k) => {
+        d.classList.toggle('is-done', k < i);
+        d.classList.remove('is-current');
+        if (k === i) { void d.offsetWidth; d.classList.add('is-current'); }
+      });
+    };
+    dots.forEach((d) => {
+      d.addEventListener('click', () => go(Number(d.dataset.index)));
+      if (!reduce) d.querySelector('span')?.addEventListener('animationend', () => go(i + 1));
+    });
+    root.querySelector('.reasons-prev')?.addEventListener('click', () => go(i - 1));
+    root.querySelector('.reasons-next')?.addEventListener('click', () => go(i + 1));
+    go(0);
+  });
+</script>

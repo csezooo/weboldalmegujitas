@@ -1,0 +1,184 @@
+---
+/**
+ * „Nem kezdjük elölről” – interaktív magyarázó: 3 összekötött lépés (Megtartjuk / Lecseréljük / Hozzáadjuk),
+ * alatta egy weboldal-makett, amin az adott lépés elemei kiemelődnek. Magától is lapoz, kattintásra megáll.
+ * Szövegek: src/content/home.ts → explainer
+ */
+import { HOME } from '../../content/home';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import BrowserFrame from '../graphics/BrowserFrame.astro';
+import MockSite from '../graphics/MockSite.astro';
+
+const e = HOME.explainer;
+const tones = ['keep', 'drop', 'add'] as const;
+const marks = { keep: 'check', drop: 'x', add: 'plus' } as const;
+
+/** Kiemelések a maketten: [tab, bal%, felső%, szél%, mag%, felirat, felirat helye] */
+const boxes: [number, number, number, number, number, string, 'top' | 'bottom' | 'inside'][] = [
+  [0, 2, 21, 22, 50, 'Aloldalak és URL-ek', 'bottom'],
+  [0, 48, 29, 50, 32, 'Tartalmak és szövegek', 'bottom'],
+  [0, 2, 1, 40, 12, 'Márkanév és cégadatok', 'bottom'],
+  [1, 0, 0, 100, 19, 'Elavult dizájn, villogó elemek', 'bottom'],
+  [1, 26, 29, 23, 30, 'Hibás képek', 'bottom'],
+  [1, 0, 93, 100, 7, 'Régi technika · 4,8 mp betöltés', 'top'],
+  [2, 3, 59, 33, 9, 'Cselekvésre ösztönző gombok', 'bottom'],
+  [2, 84, 1.5, 15, 7, 'Ajánlatkérés mindenhol', 'bottom'],
+  [2, 3, 76, 94, 19, 'Átlátható szolgáltatás-blokkok', 'top'],
+];
+---
+
+<div class="explainer" data-active="0">
+  <SectionHeading eyebrow={e.eyebrow} title={e.title} lead={e.lead} />
+
+  <!-- Lépések (fülként működnek) -->
+  <div class="mt-14 grid overflow-hidden rounded-3xl border border-line bg-surface lg:grid-cols-3" role="tablist" aria-label="A megújítás három lépése" data-reveal>
+    {e.columns.map((c, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`exp-tab-${i}`}
+        aria-controls="exp-stage"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        class:list={['exp-tab group relative flex items-start gap-5 p-6 text-left transition-colors md:p-7', i > 0 && 'border-t border-line lg:border-t-0 lg:border-l']}
+        data-index={i}
+        data-tone={tones[i]}
+      >
+        <span class="exp-tab-icon flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-line bg-base text-accent transition-all duration-300"><Icon name={c.icon} class="h-6 w-6" /></span>
+        <span class="flex-1">
+          <span class="flex items-center justify-between gap-3">
+            <span class="text-lg font-bold text-white">{c.title}</span>
+            <span class="font-mono text-xs text-muted">0{i + 1}</span>
+          </span>
+          <span class="mt-1.5 block text-sm leading-relaxed text-muted">{c.text}</span>
+        </span>
+        <span class="exp-progress absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0"></span>
+        {i < 2 && (
+          <span class="absolute top-1/2 -right-3 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-accent text-white lg:flex" aria-hidden="true">
+            <Icon name="chevron-right" class="h-4 w-4" strokeWidth={3} />
+          </span>
+        )}
+      </button>
+    ))}
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_1.75fr]">
+    <!-- Lista -->
+    <div class="card relative flex flex-col overflow-hidden p-7" data-reveal>
+      {e.columns.map((c, i) => (
+        <div class:list={['exp-panel', i === 0 && 'is-active']} data-index={i} role="tabpanel" aria-labelledby={`exp-tab-${i}`}>
+          <p class="eyebrow">{String(i + 1).padStart(2, '0')} · {c.title}</p>
+          <ul class="mt-6 space-y-3">
+            {c.items.map((it, k) => (
+              <li class="exp-item flex items-start gap-3 rounded-xl border border-line bg-base/60 p-3.5 text-sm text-white/90" style={`--k:${k}`}>
+                <span class:list={['mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full', `tone-${tones[i]}`]}><Icon name={marks[tones[i]]} class="h-3.5 w-3.5" strokeWidth={3} /></span>
+                {it}
+              </li>
+            ))}
+          </ul>
+          <div class="exp-outcome mt-6 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/10 p-4">
+            <Icon name="target" class="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+            <p class="text-sm leading-relaxed text-white/90"><b class="font-semibold text-white">Eredmény:</b> {c.outcome}</p>
+          </div>
+        </div>
+      ))}
+      <div class="mt-auto flex gap-1.5 pt-6" aria-hidden="true">
+        {e.columns.map((_, i) => <span class="exp-dot h-1.5 flex-1 rounded-full bg-line transition-colors" data-index={i}></span>)}
+      </div>
+    </div>
+
+    <!-- Makett -->
+    <div id="exp-stage" class="relative" data-reveal style="--reveal-delay:120ms">
+      <div class="exp-url-callout absolute top-[7px] right-3 z-20 whitespace-nowrap rounded-full bg-success px-3 py-1 text-[10px] font-semibold text-[#0b0b0f] shadow-lg sm:text-[11px]">
+        ✓ A domain és a webcím megmarad
+      </div>
+      <BrowserFrame url="kovacsestarsa.hu" aspect="16 / 10">
+        <div class="exp-layer exp-old absolute inset-0"><MockSite variant="old" /></div>
+        <div class="exp-layer exp-new absolute inset-0"><MockSite variant="new" /></div>
+        {boxes.map(([t, l, tp, w, h, label, pos]) => (
+          <div class:list={['exp-box absolute', `tone-box-${tones[t]}`]} data-tab={t} style={`left:${l}%;top:${tp}%;width:${w}%;height:${h}%`}>
+            <span class:list={['exp-label absolute left-2 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-lg sm:text-[11px]', pos === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5']}>{label}</span>
+          </div>
+        ))}
+        <div class="exp-badge absolute top-[24%] right-[3%] rounded-xl bg-white px-3 py-2 text-[10px] font-bold text-[#1c2a39] shadow-xl sm:text-xs" data-tab="0">
+          <span class="text-[#16a34a]">Google #3</span> – a helyezés megmarad
+        </div>
+        <div class="exp-badge absolute top-[16%] right-[4%] flex items-center gap-2 rounded-xl bg-base px-3 py-2 text-[10px] font-semibold text-white shadow-xl sm:text-xs" data-tab="2">
+          <span class="h-2 w-2 rounded-full bg-success"></span>0,8 mp · PageSpeed 98
+        </div>
+        <div class="exp-badge absolute top-[44%] right-[2%] rounded-xl bg-accent px-3 py-2 text-[10px] font-semibold text-white shadow-xl sm:text-xs" data-tab="2">+ Online foglalás · Schema.org</div>
+      </BrowserFrame>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tone-keep { background: rgb(52 211 153 / 0.15); color: #34d399; }
+  .tone-drop { background: rgb(248 113 113 / 0.15); color: #f87171; }
+  .tone-add { background: rgb(255 77 46 / 0.15); color: #ff8b6b; }
+
+  .exp-tab[aria-selected='true'] { background: rgb(255 255 255 / 0.03); }
+  .exp-tab[aria-selected='true'] .exp-tab-icon { background: #ff4d2e; border-color: #ff4d2e; color: #fff; box-shadow: 0 0 30px rgb(255 77 46 / 0.4); }
+  .exp-tab[data-tone='keep'][aria-selected='true'] .exp-tab-icon { background: #34d399; border-color: #34d399; color: #0b0b0f; box-shadow: 0 0 30px rgb(52 211 153 / 0.35); }
+  .exp-tab[data-tone='drop'][aria-selected='true'] .exp-tab-icon { background: #f87171; border-color: #f87171; color: #0b0b0f; box-shadow: 0 0 30px rgb(248 113 113 / 0.35); }
+  .exp-progress { background: currentColor; color: #ff4d2e; }
+  .explainer.is-running .exp-tab[aria-selected='true'] .exp-progress { animation: exp-fill var(--exp-dur, 6s) linear forwards; }
+  .explainer.is-paused .exp-progress { animation: none; transform: scaleX(1); }
+  @keyframes exp-fill { to { transform: scaleX(1); } }
+
+  .exp-panel { display: none; }
+  .exp-panel.is-active { display: block; }
+  .exp-panel.is-active .exp-item { animation: exp-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--k) * 70ms); }
+  @keyframes exp-in { from { opacity: 0; transform: translateX(-10px); } }
+  .explainer[data-active='0'] .exp-dot[data-index='0'],
+  .explainer[data-active='1'] .exp-dot[data-index='1'],
+  .explainer[data-active='2'] .exp-dot[data-index='2'] { background: #ff4d2e; }
+
+  .exp-layer { transition: opacity 0.6s ease, filter 0.6s ease; }
+  .exp-new { opacity: 0; }
+  .explainer[data-active='2'] .exp-new { opacity: 1; }
+  .explainer[data-active='2'] .exp-old { opacity: 0; }
+  .explainer[data-active='0'] .exp-old { filter: saturate(0.6) brightness(0.85); }
+
+  .exp-box, .exp-badge { opacity: 0; transform: scale(0.96); transition: opacity 0.45s ease, transform 0.45s ease; pointer-events: none; }
+  .explainer[data-active='0'] [data-tab='0'],
+  .explainer[data-active='1'] [data-tab='1'],
+  .explainer[data-active='2'] [data-tab='2'] { opacity: 1; transform: none; }
+  .tone-box-keep { border: 2px dashed #34d399; background: rgb(52 211 153 / 0.12); border-radius: 8px; }
+  .tone-box-keep .exp-label { background: #34d399; color: #0b0b0f; }
+  .tone-box-drop { border: 2px solid #f87171; background: rgb(248 113 113 / 0.18); border-radius: 8px; }
+  .tone-box-drop .exp-label { background: #f87171; color: #0b0b0f; }
+  .tone-box-drop::after { content: '✕'; position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; background: #f87171; color: #0b0b0f; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .tone-box-add { border: 2px solid #ff4d2e; border-radius: 10px; box-shadow: 0 0 0 4px rgb(255 77 46 / 0.2), 0 0 30px rgb(255 77 46 / 0.35); animation: add-pulse 2s ease-in-out infinite; }
+  .tone-box-add .exp-label { background: #ff4d2e; color: #fff; }
+  @keyframes add-pulse { 50% { box-shadow: 0 0 0 7px rgb(255 77 46 / 0.1), 0 0 40px rgb(255 77 46 / 0.45); } }
+  .exp-url-callout { opacity: 0; transition: opacity 0.4s; }
+  .explainer[data-active='0'] .exp-url-callout { opacity: 1; }
+  @media (max-width: 639px) { .exp-label { display: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.explainer').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.exp-tab'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('.exp-panel'));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let started = false;
+    const set = (i: number) => {
+      current = (i + tabs.length) % tabs.length;
+      root.dataset.active = String(current);
+      tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === current)));
+      panels.forEach((p, k) => p.classList.toggle('is-active', k === current));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => { root.classList.add('is-paused'); set(i); });
+      t.querySelector('.exp-progress')?.addEventListener('animationend', () => { if (!root.classList.contains('is-paused')) set(current + 1); });
+    });
+    if (reduce) root.classList.add('is-paused');
+    // csak akkor indul a lapozás, ha látható
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting && !started) { started = true; root.classList.add('is-running'); set(0); } });
+    }, { threshold: 0.3 });
+    io.observe(root);
+  });
+</script>

@@ -1,0 +1,142 @@
+---
+/**
+ * Elavult WordPress-vezérlőpult makett (kódból rajzolva) a „Ismerős valamelyik?” blokkhoz.
+ * data-sign="0..5" = a services.ts → wordpress-weboldal-megujitas → signs elemeinek sorrendje.
+ */
+const menu = ['Vezérlőpult', 'Bejegyzések', 'Média', 'Oldalak', 'Hozzászólások', 'Megjelenés', 'Bővítmények', 'Felhasználók', 'Eszközök', 'Beállítások'];
+---
+
+<div class="wpm absolute inset-0" aria-hidden="true">
+  <!-- Admin sáv -->
+  <div class="wpm-bar absolute inset-x-0 top-0 flex items-center gap-[1.6cqw] px-[1.4cqw]">
+    <span class="flex h-[2.2cqw] w-[2.2cqw] items-center justify-center rounded-full border border-current font-bold">W</span>
+    <span>⌂ Kovács &amp; Társa</span>
+    <span class="wpm-upd relative flex items-center gap-[0.5cqw] rounded-[0.4cqw] px-[0.6cqw]" data-sign="0">⟳ <b class="wpm-badge">14</b></span>
+    <span>💬 <b class="wpm-badge">37</b></span>
+    <span>+ Új</span>
+    <span class="ml-auto">Szia, admin</span>
+  </div>
+  <div class="wpm-loading absolute top-[5%] left-0 h-[0.5cqw]"></div>
+
+  <!-- Oldalsáv -->
+  <div class="wpm-side absolute top-[5%] bottom-0 left-0 w-[15%] py-[1cqw]">
+    {menu.map((m, i) => (
+      <div class:list={['flex items-center justify-between px-[1.2cqw] py-[0.62cqw]', i === 0 && 'wpm-side-active']}>
+        <span>{m}</span>
+        {m === 'Bővítmények' && <b class="wpm-badge">9</b>}
+      </div>
+    ))}
+    <div class="wpm-vc relative mx-[0.6cqw] mt-[0.4cqw] flex items-center gap-[0.6cqw] rounded-[0.4cqw] px-[0.6cqw] py-[0.62cqw]" data-sign="1">
+      <span class="wpm-vc-logo flex h-[1.6cqw] w-[1.6cqw] items-center justify-center rounded-[0.3cqw] font-bold">V</span>WPBakery
+      <span class="sx-pin" style="left:100%;top:50%">2</span>
+    </div>
+  </div>
+
+  <!-- Tartalom -->
+  <div class="absolute top-[5%] right-0 bottom-0 left-[15%]">
+    <p class="wpm-title absolute top-[3.4%] left-[2.4%]">Vezérlőpult</p>
+
+    <div class="wpm-slow absolute top-[2.6%] left-[52%] flex items-center gap-[0.7cqw] rounded-full px-[1.1cqw] py-[0.55cqw]" data-sign="2">
+      <span class="wpm-spin h-[1.5cqw] w-[1.5cqw] rounded-full"></span>Betöltés… <b>6,4 mp</b>
+      <span class="sx-pin">3</span>
+      <span class="sx-tip top-full left-0 mt-[0.8cqw]">Már az admin is lassú</span>
+    </div>
+
+    <div class="wpm-notice wpm-notice-blue absolute top-[13%] left-[2.4%] w-[74%]" data-sign="0">
+      <b>A WordPress 6.7 elérhető!</b> <u>Kérjük, frissíts most.</u>
+      <span class="block opacity-70">14 bővítmény- és témafrissítés vár · utolsó frissítés: 3 éve</span>
+      <span class="sx-pin">1</span>
+      <span class="sx-tip top-full left-[2%] mt-[0.8cqw]">14 frissítés vár – senki nem mer hozzányúlni</span>
+    </div>
+
+    <div class="wpm-notice wpm-notice-yellow absolute top-[27%] left-[2.4%] w-[74%]" data-sign="1">
+      <b>WPBakery Page Builder:</b> a licenc lejárt, a bővítmény ezen a verzión nem támogatott.
+      <span class="sx-tip top-full left-[2%] mt-[0.8cqw]">A fejlesztő már nem támogatja</span>
+    </div>
+
+    <!-- Widgetek -->
+    <div class="wpm-box absolute top-[40%] left-[2.4%] h-[27%] w-[36%]" data-sign="3">
+      <p class="wpm-box-h">Webhely egészsége</p>
+      <div class="flex items-center gap-[1.2cqw] p-[1.1cqw]">
+        <span class="wpm-health flex h-[5cqw] w-[5cqw] shrink-0 items-center justify-center rounded-full font-bold">!</span>
+        <span><b class="wpm-red">Kritikus</b><br />PHP 7.2 – elavult<br />2 sérülékeny bővítmény</span>
+      </div>
+      <span class="sx-pin">4</span>
+      <span class="sx-tip bottom-full left-[4%] mb-[0.8cqw]">Régi PHP, biztonsági rés</span>
+    </div>
+
+    <div class="wpm-box absolute top-[40%] left-[40.4%] h-[27%] w-[36%]" data-sign="5">
+      <p class="wpm-box-h">SEO</p>
+      <div class="space-y-[0.45cqw] p-[1.1cqw]">
+        <p class="wpm-red font-semibold">Nincs SEO bővítmény telepítve</p>
+        {['XML sitemap', 'Schema.org adatok', 'Meta leírások'].map((t) => <p class="flex justify-between"><span>{t}</span><b class="wpm-red">✕</b></p>)}
+      </div>
+      <span class="sx-pin">6</span>
+      <span class="sx-tip bottom-full right-0 mb-[0.8cqw]">A Google nem érti az oldalt</span>
+    </div>
+
+    <div class="wpm-box absolute top-[71%] left-[2.4%] h-[24%] w-[36%]">
+      <p class="wpm-box-h">Áttekintés</p>
+      <div class="grid grid-cols-2 gap-[0.5cqw] p-[1.1cqw]">
+        <span>📄 48 oldal</span><span>✎ 132 bejegyzés</span><span>👤 214 új felh.</span><span class="wpm-red">⚠ 1 893 spam</span>
+      </div>
+    </div>
+    <div class="wpm-box absolute top-[71%] left-[40.4%] h-[24%] w-[36%]">
+      <p class="wpm-box-h">Gyors piszkozat</p>
+      <div class="space-y-[0.7cqw] p-[1.1cqw]"><div class="wpm-field h-[1.8cqw]"></div><div class="wpm-field h-[3.2cqw]"></div></div>
+    </div>
+
+    <!-- Telefon: szétesett mobilnézet -->
+    <div class="wpm-phone absolute top-[11%] left-[80.5%] h-[84%] w-[17%]" data-sign="4">
+      <div class="wpm-phone-in absolute inset-[0.5cqw] overflow-hidden rounded-[1.2cqw]">
+        <div class="wpm-old-head h-[11%]"><span class="whitespace-nowrap">KOVÁCS &amp; TÁRSA KFT. – Minőség 1998 óta ★★★</span></div>
+        <div class="relative h-[24%]"><div class="wpm-old-img absolute top-[10%] left-[18%] h-[80%] w-[110%]"></div></div>
+        <p class="wpm-old-text whitespace-nowrap px-[0.6cqw]">Üdvözöljük weboldalunkon! Cégünk több mint</p>
+        <div class="relative mt-[0.6cqw] h-[16%]">
+          <span class="wpm-old-btn absolute top-[10%] left-[38%]">AJÁNLATKÉRÉS</span>
+          <span class="wpm-old-btn absolute top-[38%] left-[8%] rotate-[-4deg]">KAPCSOLAT</span>
+        </div>
+        <div class="mx-[0.6cqw] space-y-[0.5cqw]">
+          <div class="wpm-old-line w-[140%]"></div><div class="wpm-old-line w-[90%]"></div><div class="wpm-old-line w-[120%]"></div><div class="wpm-old-line w-[70%]"></div>
+        </div>
+      </div>
+      <span class="sx-pin">5</span>
+      <span class="sx-tip top-[46%] right-[104%]">Mobilon egymásra csúszik</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .wpm { background: #f0f0f1; color: #3c434a; font: 400 1.18cqw/1.35 Poppins, system-ui, sans-serif; }
+  .wpm-bar { height: 5%; background: #1d2327; color: #c3c4c7; }
+  .wpm-badge { display: inline-flex; min-width: 1.6cqw; justify-content: center; border-radius: 99px; background: #d63638; color: #fff; padding: 0 0.45cqw; font-size: 0.95cqw; font-weight: 600; }
+  .wpm-upd { position: relative; color: #fff; }
+  .wpm-loading { width: 40%; background: linear-gradient(90deg, #2271b1, #72aee6); animation: wpm-load 3.2s ease-in-out infinite; }
+  @keyframes wpm-load { 0% { width: 6%; } 70% { width: 46%; } 100% { width: 52%; } }
+  .wpm-side { background: #1d2327; color: #f0f0f1; }
+  .wpm-side-active { background: #2271b1; color: #fff; }
+  .wpm-vc { background: #2c3338; color: #f0f0f1; }
+  .wpm-vc-logo { background: #0473aa; color: #fff; }
+  .wpm-title { font-size: 2.1cqw; font-weight: 600; color: #1d2327; }
+  .wpm-slow { position: absolute; background: #1d2327; color: #fff; }
+  .wpm-spin { border: 0.3cqw solid rgb(255 255 255 / 0.25); border-top-color: #ff8b6b; animation: wpm-rot 0.9s linear infinite; }
+  @keyframes wpm-rot { to { transform: rotate(360deg); } }
+  .wpm-notice { background: #fff; padding: 0.9cqw 1.2cqw; border-left: 0.45cqw solid; box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); color: #1d2327; }
+  .wpm-notice-blue { border-color: #72aee6; }
+  .wpm-notice-blue u { color: #2271b1; }
+  .wpm-notice-yellow { border-color: #dba617; }
+  .wpm-box { background: #fff; border: 1px solid #c3c4c7; color: #3c434a; }
+  .wpm-box-h { border-bottom: 1px solid #dcdcde; padding: 0.7cqw 1.1cqw; font-weight: 600; color: #1d2327; }
+  .wpm-health { border: 0.5cqw solid #d63638; color: #d63638; font-size: 2.2cqw; }
+  .wpm-red { color: #d63638; }
+  .wpm-field { border: 1px solid #8c8f94; border-radius: 0.3cqw; }
+  .wpm-phone { background: #0b0b0f; border-radius: 1.8cqw; box-shadow: 0 2cqw 4cqw -1.5cqw rgb(0 0 0 / 0.55); }
+  .wpm-phone-in { background: #fffbea; font-size: 0.95cqw; color: #333; }
+  .wpm-old-head { background: linear-gradient(#5b2c83, #2c0f45); color: #ffde59; font-weight: 700; padding: 0.4cqw 0.5cqw; font-size: 0.85cqw; }
+  .wpm-old-img { background: repeating-linear-gradient(45deg, #9ec6e6 0 0.6cqw, #b9d7ee 0.6cqw 1.2cqw); border: 0.25cqw solid #c00; }
+  .wpm-old-text { font-family: 'Times New Roman', serif; color: #000080; }
+  .wpm-old-btn { background: #00a000; color: #ff0; font-weight: 700; font-size: 0.8cqw; padding: 0.3cqw 0.6cqw; border: 0.2cqw outset #6f6; }
+  .wpm-old-line { height: 0.55cqw; background: #bbb; }
+  .wpm-phone .sx-tip { position: absolute; }
+  @media (prefers-reduced-motion: reduce) { .wpm-loading, .wpm-spin { animation: none; } }
+</style>

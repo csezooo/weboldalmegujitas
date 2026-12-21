@@ -1,0 +1,63 @@
+---
+/**
+ * Aloldalak fejléce: h1, bevezető, gombok, „24 órán belül első tervezet” jelvény és jobb oldali vizuális slot.
+ * Az eyebrow és a breadcrumbs prop megmaradt (a morzsamenü a schema.org-ban továbbra is benne van),
+ * de szándékosan NEM jelenik meg a felületen.
+ */
+import { PROMISE } from '../../content/site';
+import Icon from './Icon.astro';
+import type { Crumb } from '../../lib/seo';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  highlight?: string;
+  lead?: string;
+  breadcrumbs: Crumb[];
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+  bullets?: string[];
+  center?: boolean;
+  /** A 24 órás első tervezet jelvény (alapból látszik) */
+  promise?: boolean;
+}
+const { title, highlight, lead, primary, secondary, bullets = [], center = false, promise = true } = Astro.props;
+const hasVisual = Astro.slots.has('default');
+---
+
+<section class="relative overflow-hidden border-b border-line pt-32 pb-20 md:pt-40 md:pb-24">
+  <div class="glow-blob -top-40 -right-40 h-[32rem] w-[32rem]"></div>
+  <div class="glow-blob -bottom-60 -left-40 h-[26rem] w-[26rem] opacity-50"></div>
+
+  <div class:list={['container-x relative grid items-center gap-14', hasVisual && !center ? 'lg:grid-cols-[1.1fr_1fr]' : '']}>
+    <div class:list={[center && 'mx-auto max-w-3xl text-center']} data-reveal>
+      <h1 class="text-4xl font-bold leading-[1.08] tracking-tight text-white md:text-5xl lg:text-6xl">
+        {title}{highlight && <><br class="hidden sm:block" /> <span class="text-gradient">{highlight}</span></>}
+      </h1>
+      {lead && <p class:list={['mt-6 text-lg leading-relaxed text-muted', center ? 'mx-auto max-w-2xl' : 'max-w-xl']}>{lead}</p>}
+      {(primary || secondary) && (
+        <div class:list={['mt-8 flex flex-wrap gap-3', center && 'justify-center']}>
+          {primary && <a href={primary.href} class="btn-primary">{primary.label}<Icon name="arrow-right" class="h-4 w-4" /></a>}
+          {secondary && <a href={secondary.href} class="btn-ghost">{secondary.label}</a>}
+        </div>
+      )}
+      {promise && (
+        <a href={PROMISE.href} class:list={['promise-badge mt-6 inline-flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 py-2.5 pr-4 pl-2.5 text-sm text-white transition-colors hover:bg-accent/15', center && 'mx-auto']}>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent text-white"><Icon name="bolt" class="h-4 w-4" /></span>
+          <span><b class="font-semibold">{PROMISE.badge}</b> <span class="text-white/70">· {PROMISE.badgeNote}</span></span>
+        </a>
+      )}
+      {bullets.length > 0 && (
+        <ul class:list={['mt-10 grid grid-cols-2 gap-x-6 gap-y-3 sm:max-w-lg', center && 'mx-auto']}>
+          {bullets.map((b) => (
+            <li class="flex items-center gap-2 text-sm text-white/80">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/15"><Icon name="check" class="h-3 w-3 text-accent" strokeWidth={3} /></span>
+              {b}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+    {hasVisual && !center && <div class="relative" data-reveal style="--reveal-delay:150ms"><slot /></div>}
+  </div>
+</section>

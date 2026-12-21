@@ -1,0 +1,14 @@
+---
+/** Előnézet a panel „Előnézet a weboldalon” gombjához (/blog/elonezet/?t=…). noindex, nincs a sitemapben. */
+import Layout from '../../layouts/Layout.astro';
+import BlogArticle from '../../components/blog/BlogArticle.astro';
+import BlogPreview from '@weboldaltmost/astro-kit/BlogPreview.astro';
+import { PREVIEW_POST } from '@weboldaltmost/astro-kit/blog';
+import '@weboldaltmost/astro-kit/blog.css';
+import { WM_SITE, hasPlatform } from '../../wm.config';
+---
+
+<Layout title="Előnézet" description="Cikk előnézete" path="/blog/elonezet/" noindex schemaMode="minimal">
+  <BlogArticle post={PREVIEW_POST} />
+  {hasPlatform && <BlogPreview site={WM_SITE} />}
+</Layout>

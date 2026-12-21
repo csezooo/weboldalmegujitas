@@ -1,0 +1,76 @@
+---
+/** ÁRAJÁNLATKÉRÉS – a fő ajánlatkérő oldal (PRIMARY_CTA). Szövegek: src/content/pages.ts → QUOTE */
+import Layout from '../layouts/Layout.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import Icon from '../components/ui/Icon.astro';
+import LeadForm from '../components/forms/LeadForm.astro';
+import SectionBg from '../components/ui/SectionBg.astro';
+import StatsBand from '../components/sections/StatsBand.astro';
+import FaqList from '../components/ui/FaqList.astro';
+import { QUOTE as Q } from '../content/pages';
+import { HOME } from '../content/home';
+import { HOME_FAQ } from '../content/faq';
+import { SITE } from '../content/site';
+import { serviceNode, faqNode } from '../lib/seo';
+
+const path = '/arajanlatkeres/';
+const crumbs = [{ name: 'Árajánlatkérés', href: path }];
+const schema = [
+  serviceNode({ path, name: 'Weboldal megújítás – árajánlat és első tervezet', serviceType: 'Weboldal megújítás', description: Q.seo.description, features: Q.checks.items.map((c) => c.title) }),
+  faqNode(path, HOME_FAQ),
+];
+---
+
+<Layout title={Q.seo.title} description={Q.seo.description} path={path} breadcrumbs={crumbs} pageType="ContactPage" schema={schema} cta={{ title: 'Inkább beszélnél előbb?', text: 'Írj nekünk bármilyen kérdéssel, vagy foglalj egy rövid online konzultációt – 24 órán belül válaszolunk.', secondary: { label: 'Időpontfoglalás', href: '/idopontfoglalas/' } }}>
+  <section id="ajanlatkeres" class="relative overflow-hidden border-b border-line pt-32 pb-20 md:pt-40">
+    <div class="glow-blob -top-40 -right-40 h-[32rem] w-[32rem]"></div>
+    <div class="container-x relative grid items-start gap-14 lg:grid-cols-[1.05fr_1fr]">
+      <div data-reveal>
+        <h1 class="text-4xl font-bold leading-[1.08] tracking-tight text-white md:text-5xl lg:text-6xl">{Q.hero.title} <span class="text-gradient">{Q.hero.highlight}</span></h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">{Q.hero.lead}</p>
+        <ul class="mt-8 grid max-w-md grid-cols-2 gap-3">
+          {Q.hero.bullets.map((b) => <li class="flex items-center gap-2 text-sm text-white/85"><Icon name="check-circle" class="h-4 w-4 text-accent" />{b}</li>)}
+        </ul>
+      </div>
+      <div class="card relative p-6 shadow-[0_40px_100px_-30px_rgba(255,77,46,0.35)] sm:p-8 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1" data-reveal style="--reveal-delay:120ms">
+        <div class="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-accent to-transparent"></div>
+        <p class="text-xl font-bold text-white">{Q.form.title}</p>
+        <p class="mt-1 mb-6 text-sm text-muted">Válasz {SITE.responseTime}, emailben.</p>
+        <LeadForm form="ajanlatkeres" kind="ajanlat" submitLabel={Q.form.submit} />
+      </div>
+      <div class="rounded-2xl border border-line bg-surface/70 p-6 lg:col-start-1 lg:-mt-6" data-reveal>
+        <p class="font-semibold text-white">{Q.deliverable.title}</p>
+        <ul class="mt-4 space-y-3">
+          {Q.deliverable.items.map((d, i) => <li class="flex items-start gap-3 text-sm text-muted"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent">{i + 1}</span>{d}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative isolate overflow-hidden py-24">
+    <SectionBg name="arajanlat-szempontok" />
+    <div class="container-x">
+      <SectionHeading eyebrow="Szempontjaink" title={Q.checks.title} lead={Q.checks.lead} />
+      <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Q.checks.items.map((c, i) => (
+          <div class="group card card-hover p-6" data-reveal style={`--reveal-delay:${(i % 3) * 70}ms`}>
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white"><Icon name={c.icon} class="h-5 w-5" /></span>
+            <h3 class="mt-5 font-semibold text-white">{c.title}</h3>
+            <p class="mt-2 text-sm text-muted">{c.text}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-16"><StatsBand stats={HOME.stats} /></div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-surface/30 py-24">
+    <div class="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr]">
+      <div>
+        <SectionHeading eyebrow="GYIK" title="Kérdésed van az ajánlatkérés előtt?" align="left" />
+        <a href="#ajanlatkeres" class="btn-primary mt-8" data-reveal>Kérem az árajánlatot<Icon name="arrow-right" class="h-4 w-4" /></a>
+      </div>
+      <FaqList items={HOME_FAQ} openFirst />
+    </div>
+  </section>
+</Layout>

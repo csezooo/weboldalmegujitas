@@ -1,0 +1,168 @@
+---
+import { NAV, PRIMARY_CTA, SITE, PROMISE } from '../../content/site';
+import { IMAGES } from '../../content/images';
+import Icon from '../ui/Icon.astro';
+
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+---
+
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300" data-scrolled="false">
+  <div class="header-bg absolute inset-0 -z-10 border-b border-transparent transition-all duration-300"></div>
+  <div class="container-x flex h-[72px] items-center justify-between gap-6">
+    <a href="/" class="flex shrink-0 items-center gap-2" aria-label={`${SITE.name} – főoldal`}>
+      <img
+        src={IMAGES.logo.src}
+        alt={IMAGES.logo.alt}
+        width={IMAGES.logo.width}
+        height={IMAGES.logo.height}
+        class="h-9 w-auto"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </a>
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Főmenü">
+      {NAV.map((item) =>
+        item.children ? (
+          <div class="nav-dropdown group relative">
+            <a
+              href={item.href}
+              class="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:text-white"
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              aria-haspopup="true"
+            >
+              {item.label}
+              <Icon name="chevron-down" class="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-180 group-focus-within:rotate-180" />
+            </a>
+            <div class="invisible absolute left-1/2 top-full w-[620px] -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <div class="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface/95 p-3 shadow-2xl backdrop-blur-xl">
+                {item.children.map((child) => (
+                  <a href={child.href} class="group/item flex flex-col rounded-xl p-3 transition-colors hover:bg-white/5">
+                    <span class="flex items-center gap-2 text-sm font-semibold text-white">
+                      {child.label}
+                      <Icon name="arrow-right" class="h-3.5 w-3.5 -translate-x-1 text-accent opacity-0 transition-all group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+                    </span>
+                    <span class="mt-0.5 text-xs text-muted">{child.description}</span>
+                  </a>
+                ))}
+                <a href="/szolgaltatasok/" class="col-span-2 mt-1 flex items-center justify-between rounded-xl border border-line bg-base/60 px-4 py-3 text-sm text-white/90 hover:border-accent/40">
+                  Összes szolgáltatás áttekintése
+                  <Icon name="arrow-right" class="h-4 w-4 text-accent" />
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <a
+            href={item.href}
+            class="link-underline rounded-full px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:text-white aria-[current=page]:text-white"
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ),
+      )}
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href={PROMISE.href} class="hidden items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-accent/20 xl:inline-flex">
+        <Icon name="bolt" class="h-3.5 w-3.5 text-accent" />{PROMISE.badge}
+      </a>
+      <a href={PRIMARY_CTA.href} class="btn-primary btn-sm hidden sm:inline-flex">
+        {PRIMARY_CTA.label}
+        <Icon name="arrow-right" class="h-4 w-4" />
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="relative flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface/60 text-white backdrop-blur lg:hidden"
+        aria-label="Menü megnyitása"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobil menü -->
+  <div id="mobile-menu" class="mobile-menu fixed inset-0 top-[72px] z-40 overflow-y-auto bg-base/98 backdrop-blur-xl lg:hidden" hidden>
+    <nav class="container-x flex flex-col gap-1 py-6" aria-label="Mobil menü">
+      {NAV.map((item, i) => (
+        <div class="mobile-item" style={`--i:${i}`}>
+          {item.children ? (
+            <details class="group border-b border-line/70">
+              <summary class="flex cursor-pointer items-center justify-between py-4 text-lg font-semibold text-white">
+                {item.label}
+                <Icon name="chevron-down" class="h-5 w-5 text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <div class="grid gap-1 pb-4">
+                {item.children.map((child) => (
+                  <a href={child.href} class="flex items-center justify-between rounded-xl px-3 py-3 text-[15px] text-white/80 hover:bg-white/5">
+                    {child.label}
+                    <Icon name="chevron-right" class="h-4 w-4 text-accent" />
+                  </a>
+                ))}
+                <a href={item.href} class="rounded-xl px-3 py-3 text-[15px] font-medium text-accent">Összes szolgáltatás →</a>
+              </div>
+            </details>
+          ) : (
+            <a href={item.href} class="flex items-center justify-between border-b border-line/70 py-4 text-lg font-semibold text-white" aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+              <Icon name="arrow-up-right" class="h-4 w-4 text-muted" />
+            </a>
+          )}
+        </div>
+      ))}
+      <div class="mobile-item mt-6 grid gap-3" style={`--i:${NAV.length}`}>
+        <a href={PRIMARY_CTA.href} class="btn-primary w-full">{PRIMARY_CTA.label}</a>
+        <a href={`mailto:${SITE.email}`} class="btn-ghost w-full"><Icon name="mail" class="h-4 w-4" />{SITE.email}</a>
+        {SITE.phone && <a href={`tel:${SITE.phone.replace(/\s/g, '')}`} class="btn-ghost w-full"><Icon name="phone" class="h-4 w-4" />{SITE.phone}</a>}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  #site-header[data-scrolled='true'] .header-bg {
+    background: rgb(11 11 15 / 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-color: rgb(42 42 51 / 0.7);
+  }
+  .burger { position: relative; width: 18px; height: 12px; display: block; }
+  .burger span { position: absolute; left: 0; height: 2px; width: 100%; background: currentColor; border-radius: 2px; transition: transform 0.3s, opacity 0.3s, top 0.3s; }
+  .burger span:nth-child(1) { top: 0; }
+  .burger span:nth-child(2) { top: 5px; }
+  .burger span:nth-child(3) { top: 10px; }
+  [aria-expanded='true'] .burger span:nth-child(1) { top: 5px; transform: rotate(45deg); }
+  [aria-expanded='true'] .burger span:nth-child(2) { opacity: 0; }
+  [aria-expanded='true'] .burger span:nth-child(3) { top: 5px; transform: rotate(-45deg); }
+  .mobile-menu:not([hidden]) .mobile-item { animation: menu-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  const onScroll = () => header?.setAttribute('data-scrolled', String(window.scrollY > 12));
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    if (!menu || !toggle) return;
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Menü bezárása' : 'Menü megnyitása');
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) header?.setAttribute('data-scrolled', 'true');
+    else onScroll();
+  };
+  toggle?.addEventListener('click', () => setOpen(Boolean(menu?.hidden ?? true)));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+</script>

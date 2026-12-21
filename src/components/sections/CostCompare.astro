@@ -1,0 +1,149 @@
+---
+/**
+ * Árak – összehasonlító táblázat + „költség az évek alatt” interaktív ábra.
+ * Szemléltet, nem rábeszél: az egyszeri díj vízszintes, a havidíj évről évre nő.
+ * Szövegek, összegek: src/content/pages.ts → PRICING.compare és PRICING.cost
+ */
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { PRICING } from '../../content/pages';
+
+const c = PRICING.compare;
+const k = PRICING.cost;
+const fmt = (n: number) => n.toLocaleString('hu-HU').replace(/\s/g, ' ') + ' Ft';
+const init = { o: 1, m: 0, y: 2 }; // Teljes megújítás, Alap havidíj, 3 év
+const oneVal = k.oneTime[init.o].value;
+const monVal = k.monthly[init.m].value * 12 * k.years[init.y];
+const max = Math.max(oneVal, monVal);
+const data = JSON.stringify({ oneTime: k.oneTime, monthly: k.monthly, years: k.years });
+---
+
+<div>
+  <SectionHeading eyebrow={c.eyebrow} title={c.title} lead={c.lead} />
+
+  <!-- Táblázat -->
+  <div class="mt-14 overflow-hidden rounded-3xl border border-line" data-reveal>
+    <table class="cmp w-full border-collapse text-left text-sm">
+      <caption class="sr-only">Egyszeri díjas és havidíjas weboldal megújítás összehasonlítása</caption>
+      <thead>
+        <tr class="bg-surface">
+          <th scope="col" class="hidden w-[22%] px-6 py-5 font-medium text-muted md:table-cell"><span class="sr-only">Szempont</span></th>
+          <th scope="col" class="px-4 py-5 align-bottom md:px-6">
+            <span class="block text-[11px] font-semibold tracking-wider text-accent uppercase">1. lehetőség</span>
+            <span class="mt-1 block text-base font-bold text-white">{c.columns[0]}</span>
+          </th>
+          <th scope="col" class="px-4 py-5 align-bottom md:px-6">
+            <span class="block text-[11px] font-semibold tracking-wider text-muted uppercase">2. lehetőség</span>
+            <span class="mt-1 block text-base font-bold text-white">{c.columns[1]}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {c.rows.map((r) => (
+          <tr class="border-t border-line">
+            <th scope="row" class="hidden px-6 py-4 font-medium text-white/80 md:table-cell">{r.label}</th>
+            <td class="cmp-a px-4 py-4 text-white/90 md:px-6"><span class="mb-1 block text-[11px] text-muted md:hidden">{r.label}</span>{r.a}</td>
+            <td class="px-4 py-4 text-white/75 md:px-6"><span class="mb-1 block text-[11px] text-muted md:hidden">{r.label}</span>{r.b}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Költség az évek alatt -->
+  <div class="cost mt-10 rounded-3xl border border-line bg-surface p-6 md:p-8" data-json={data} data-reveal>
+    <div class="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+      <div>
+        <h3 class="text-xl font-bold text-white md:text-2xl">{k.title}</h3>
+        <p class="mt-3 text-sm leading-relaxed text-muted">{k.lead}</p>
+        <div class="mt-6 space-y-4">
+          <div>
+            <p class="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">Egyszeri díj</p>
+            <div class="flex flex-wrap gap-2" data-group="o">
+              {k.oneTime.map((o, i) => <button type="button" class="cost-chip" aria-pressed={i === init.o ? 'true' : 'false'} data-i={i}>{o.label}</button>)}
+            </div>
+          </div>
+          <div>
+            <p class="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">Havidíj (karbantartással)</p>
+            <div class="flex flex-wrap gap-2" data-group="m">
+              {k.monthly.map((o, i) => <button type="button" class="cost-chip" aria-pressed={i === init.m ? 'true' : 'false'} data-i={i}>{o.label}</button>)}
+            </div>
+          </div>
+          <div>
+            <p class="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">Időtáv</p>
+            <div class="flex flex-wrap gap-2" data-group="y">
+              {k.years.map((y, i) => <button type="button" class="cost-chip" aria-pressed={i === init.y ? 'true' : 'false'} data-i={i}>{y} év</button>)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="space-y-5" aria-live="polite">
+          <div>
+            <div class="flex items-baseline justify-between gap-3 text-sm">
+              <span class="font-semibold text-white">Egyszeri díjas megújítás</span>
+              <span class="cost-one-val font-bold text-accent-soft">{fmt(oneVal)}</span>
+            </div>
+            <div class="mt-2 h-4 overflow-hidden rounded-full bg-base"><div class="cost-one-bar h-full rounded-full bg-accent" style={`width:${(oneVal / max) * 100}%`}></div></div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between gap-3 text-sm">
+              <span class="font-semibold text-white">Havidíjas megújítás</span>
+              <span class="cost-mon-val font-bold text-white/80">{fmt(monVal)}</span>
+            </div>
+            <div class="mt-2 h-4 overflow-hidden rounded-full bg-base"><div class="cost-mon-bar h-full rounded-full bg-white/35" style={`width:${(monVal / max) * 100}%`}></div></div>
+          </div>
+        </div>
+        <p class="cost-verdict mt-6 flex items-start gap-3 rounded-2xl border border-line bg-base/60 p-4 text-sm leading-relaxed text-white/85">
+          <Icon name="clock" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <span class="cost-verdict-txt">Az egyszeri díj nagyjából {Math.round(oneVal / k.monthly[init.m].value)} havidíjnak felel meg.</span>
+        </p>
+      </div>
+    </div>
+    <p class="mt-6 text-xs leading-relaxed text-muted">{k.note}</p>
+  </div>
+</div>
+
+<style>
+  .cmp-a { background: rgb(255 77 46 / 0.04); }
+  .cost-chip { border-radius: 999px; border: 1px solid #2a2a33; background: #0b0b0f; padding: 0.45rem 0.95rem; font-size: 0.8125rem; font-weight: 600; color: #a3a3ad; transition: all 0.25s ease; }
+  .cost-chip:hover { color: #fff; border-color: rgb(255 255 255 / 0.3); }
+  .cost-chip[aria-pressed='true'] { color: #fff; border-color: #ff4d2e; background: rgb(255 77 46 / 0.12); }
+  .cost-one-bar, .cost-mon-bar { transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.cost').forEach((root) => {
+    const d = JSON.parse(root.dataset.json || '{}') as { oneTime: { value: number }[]; monthly: { value: number }[]; years: number[] };
+    const sel: Record<string, number> = {};
+    root.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+      const btns = Array.from(g.querySelectorAll<HTMLButtonElement>('.cost-chip'));
+      sel[g.dataset.group!] = btns.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+      btns.forEach((b) => b.addEventListener('click', () => {
+        sel[g.dataset.group!] = Number(b.dataset.i);
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      }));
+    });
+    const fmt = (n: number) => n.toLocaleString('hu-HU').replace(/\s/g, ' ') + ' Ft';
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const render = () => {
+      const one = d.oneTime[sel.o].value;
+      const perMonth = d.monthly[sel.m].value;
+      const years = d.years[sel.y];
+      const mon = perMonth * 12 * years;
+      const max = Math.max(one, mon);
+      $('.cost-one-val').textContent = fmt(one);
+      $('.cost-mon-val').textContent = fmt(mon);
+      $('.cost-one-bar').style.width = `${(one / max) * 100}%`;
+      $('.cost-mon-bar').style.width = `${(mon / max) * 100}%`;
+      const months = Math.round(one / perMonth);
+      const diff = mon - one;
+      $('.cost-verdict-txt').textContent = diff > 0
+        ? `Az egyszeri díj nagyjából ${months} havidíjnak felel meg – ${years} év alatt a különbség ${fmt(diff)} az egyszeri díjas megújítás javára.`
+        : `Az egyszeri díj nagyjából ${months} havidíjnak felel meg – ${years} év alatt a havidíjas változat ${fmt(-diff)}-tal kevesebb. Hosszabb távon ez megfordul.`;
+    };
+    render();
+  });
+</script>

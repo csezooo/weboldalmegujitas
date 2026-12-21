@@ -1,0 +1,37 @@
+---
+/** KATEGÓRIAOLDAL (/blog/kategoria/{kategória}/) */
+import Layout from '../../../layouts/Layout.astro';
+import BlogSeo from '@weboldaltmost/astro-kit/BlogSeo.astro';
+import BlogCard from '../../../components/blog/BlogCard.astro';
+import NewsletterBox from '../../../components/forms/NewsletterBox.astro';
+import { categoryPaths, getCategories, loadBlog, type BlogCategory, type BlogPost } from '../../../lib/blog';
+
+export const getStaticPaths = () => categoryPaths();
+
+const { category, posts } = Astro.props as { category: BlogCategory; posts: BlogPost[] };
+const blog = await loadBlog();
+const others = (await getCategories()).filter((c) => c.slug !== category.slug);
+---
+
+<Layout title={`${category.name} – blog`} description={category.description} path={category.path} schemaMode="minimal">
+  <BlogSeo slot="head" category={category} blog={blog} meta={false} />
+  <section class="relative overflow-hidden border-b border-line pt-32 pb-16 md:pt-40">
+    <div class="container-x relative max-w-4xl">
+      <h1 class="text-4xl font-bold text-white md:text-5xl">{category.name}</h1>
+      <p class="mt-3 text-sm text-muted">{posts.length} cikk ebben a kategóriában</p>
+      {category.description && <p class="mt-5 max-w-2xl text-lg text-muted">{category.description}</p>}
+      {others.length > 0 && (
+        <nav class="mt-8 flex flex-wrap gap-2" aria-label="További kategóriák">
+          <a href="/blog/" class="rounded-full border border-line px-4 py-2 text-sm text-muted hover:text-white">Összes cikk</a>
+          {others.map((c) => <a href={c.path} class="rounded-full border border-line px-4 py-2 text-sm text-muted hover:text-white">{c.name}</a>)}
+        </nav>
+      )}
+    </div>
+  </section>
+  <section class="py-20">
+    <div class="container-x">
+      <div class="flow-3">{posts.map((p, i) => <BlogCard post={p} eager={i === 0} headingLevel="h2" />)}</div>
+      <div class="mt-20"><NewsletterBox /></div>
+    </div>
+  </section>
+</Layout>

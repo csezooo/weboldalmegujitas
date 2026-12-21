@@ -1,0 +1,136 @@
+---
+/**
+ * A cikk megjelenése – a cikkoldal ÉS a panel előnézete (elonezet.astro) is ezt használja.
+ * A data-wm-blog="…" attribútumokat az előnézet tölti ki – ne töröld őket.
+ */
+import type { BlogPost } from '../../lib/blog';
+import { formatDate } from '@weboldaltmost/astro-kit/blog';
+import BlogContent from '@weboldaltmost/astro-kit/BlogContent.astro';
+import Icon from '../ui/Icon.astro';
+import NewsletterBox from '../forms/NewsletterBox.astro';
+import { SITE, PRIMARY_CTA } from '../../content/site';
+
+interface Props { post: BlogPost }
+const { post } = Astro.props;
+const toc = post.toc.filter((t) => t.level === 2);
+const shareUrl = encodeURIComponent(post.url || `${SITE.url}${post.path}`);
+---
+
+<div id="read-progress" class="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-gradient-to-r from-accent to-accent-soft" aria-hidden="true"></div>
+
+<article class="blog-article">
+  <header class="relative overflow-hidden border-b border-line pt-32 pb-14 md:pt-40">
+    <div class="glow-blob -top-40 -right-40 h-[28rem] w-[28rem]"></div>
+    <div class="container-x relative max-w-4xl">
+      <h1 class="text-3xl font-bold leading-tight tracking-tight text-white md:text-5xl" data-wm-blog="title">{post.title}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-muted" data-wm-blog="description">{post.description}</p>
+      <div class="mt-8 flex flex-wrap items-center gap-4 text-sm text-muted">
+        {post.category && <a href={post.category.has_page ? post.category.path : '/blog/'} class="order-last rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold tracking-wider text-accent uppercase sm:ml-auto" data-wm-blog="category">{post.category.name}</a>}
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-bold text-white">{(post.author.name || SITE.name).charAt(0)}</span>
+        <span>
+          <span class="block font-medium text-white" data-wm-blog="author">{post.author.name || SITE.name}</span>
+          <time datetime={post.published_at ?? undefined} data-wm-blog="date">{formatDate(post.published_at)}</time>
+          <span> · <span data-wm-blog="reading">{post.reading_minutes} perc olvasás</span></span>
+          {post.updated_at && post.updated_at !== post.published_at && <span> · Frissítve: <time datetime={post.updated_at}>{formatDate(post.updated_at)}</time></span>}
+        </span>
+      </div>
+    </div>
+  </header>
+
+  {post.cover && (
+    <div class="container-x relative mt-10 max-w-5xl">
+      <img class="w-full rounded-3xl border border-line" data-wm-blog="cover" src={post.cover.url} alt={post.cover.alt} width={post.cover.width ?? undefined} height={post.cover.height ?? undefined} loading="eager" fetchpriority="high" decoding="async" />
+    </div>
+  )}
+
+  <div class="container-x mt-14 grid max-w-6xl gap-12 lg:grid-cols-[1fr_260px]">
+    <div class="min-w-0">
+      {toc.length >= 3 && (
+        <details class="card mb-10 p-5 lg:hidden" open>
+          <summary class="flex cursor-pointer items-center justify-between font-semibold text-white">Tartalom <Icon name="chevron-down" class="h-4 w-4" /></summary>
+          <ol class="mt-4 space-y-2 text-sm">{toc.map((t) => <li><a href={`#${t.id}`} class="text-muted hover:text-white">{t.text}</a></li>)}</ol>
+        </details>
+      )}
+
+      <BlogContent post={post} class="blog-article__content" />
+
+      {post.tags.length > 0 && (
+        <div class="mt-12 flex flex-wrap gap-2" data-wm-blog="tags">
+          {post.tags.map((t) => <span class="rounded-full border border-line px-3 py-1 text-xs text-muted">#{t}</span>)}
+        </div>
+      )}
+
+      <!-- Cikk végi CTA -->
+      <div class="relative mt-14 overflow-hidden rounded-3xl border border-accent/30 bg-surface p-8 md:p-10">
+        <div class="glow-blob -top-24 -right-24 h-56 w-56"></div>
+        <div class="relative">
+          <p class="text-2xl font-bold text-white">Elavultnak érzed a weboldalad?</p>
+          <p class="mt-2 text-muted">24 órán belül elküldjük a megújított weboldalad első tervezetét – ingyen, kötelezettség nélkül.</p>
+          <a href={PRIMARY_CTA.href} class="btn-primary mt-6">Kérem az első tervezetet<Icon name="arrow-right" class="h-4 w-4" /></a>
+        </div>
+      </div>
+
+      <div class="mt-8"><NewsletterBox /></div>
+    </div>
+
+    <!-- Oldalsáv -->
+    <aside class="hidden lg:block">
+      <div class="sticky top-28 space-y-6">
+        {toc.length >= 2 && (
+          <nav class="card p-5" aria-label="Tartalomjegyzék">
+            <p class="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Tartalom</p>
+            <ol class="toc mt-4 space-y-1 border-l border-line text-sm">
+              {toc.map((t) => <li><a href={`#${t.id}`} class="toc-link -ml-px block border-l border-transparent py-1.5 pl-4 text-muted transition-colors hover:text-white" data-id={t.id}>{t.text}</a></li>)}
+            </ol>
+          </nav>
+        )}
+        <div class="card p-5">
+          <p class="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Megosztás</p>
+          <div class="mt-4 flex gap-2">
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted hover:border-accent hover:text-accent" aria-label="Megosztás Facebookon"><Icon name="facebook" class="h-4 w-4" /></a>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted hover:border-accent hover:text-accent" aria-label="Megosztás LinkedInen"><Icon name="linkedin" class="h-4 w-4" /></a>
+            <button type="button" class="copy-link flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted hover:border-accent hover:text-accent" aria-label="Link másolása"><Icon name="copy" class="h-4 w-4" /></button>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-accent/30 bg-accent/10 p-5">
+          <p class="font-semibold text-white">Első tervezet 24 órán belül</p>
+          <p class="mt-1 text-sm text-muted">Holnapra megmutatjuk, milyen lehet a weboldalad.</p>
+          <a href={PRIMARY_CTA.href} class="btn-primary btn-sm mt-4 w-full">Kérem</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</article>
+
+<style>
+  .toc-link.is-active { color: #fff; border-color: #ff4d2e; }
+  .blog-article__content :global(h2), .blog-article__content :global(h3) { scroll-margin-top: 7rem; }
+</style>
+
+<script>
+  const bar = document.getElementById('read-progress');
+  const article = document.querySelector<HTMLElement>('.blog-article__content');
+  const onScroll = () => {
+    if (!bar || !article) return;
+    const r = article.getBoundingClientRect();
+    const p = Math.min(Math.max(-r.top / (r.height - window.innerHeight * 0.6), 0), 1);
+    bar.style.transform = `scaleX(${p})`;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
+  if (links.length) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) links.forEach((l) => l.classList.toggle('is-active', l.dataset.id === e.target.id));
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    links.forEach((l) => { const t = document.getElementById(l.dataset.id!); if (t) spy.observe(t); });
+  }
+
+  document.querySelector('.copy-link')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLElement;
+    try { await navigator.clipboard.writeText(location.href); btn.classList.add('text-success'); setTimeout(() => btn.classList.remove('text-success'), 1500); } catch {}
+  });
+</script>

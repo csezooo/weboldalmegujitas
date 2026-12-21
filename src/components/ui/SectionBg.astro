@@ -1,0 +1,47 @@
+---
+/**
+ * SZEKCIÓ HÁTTÉRKÉP-HELY
+ *
+ * Ha a public/images/hatterek/{name}.webp (vagy .avif / .jpg / .png) fájl létezik, háttérképként jelenik meg
+ * (sötét átmenettel, hogy a szöveg olvasható maradjon). Ha nincs ilyen fájl, nem jelenik meg semmi –
+ * a szekció a megszokott hátterével látszik.
+ *
+ * Hol lehet kép? `npm run dev` alatt nyisd meg bármelyik oldalt ?hatterek végződéssel
+ * (pl. http://localhost:4321/karbantartas/?hatterek) – ekkor minden háttérkép-helyen kiíródik a fájlnév.
+ * A teljes lista: src/content/backgrounds.ts
+ *
+ * A szülő szekción legyen: class="relative isolate overflow-hidden"
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { BACKGROUNDS } from '../../content/backgrounds';
+
+interface Props {
+  /** A kép fájlneve kiterjesztés nélkül, pl. 'fooldal-problemak' */
+  name: string;
+}
+const { name } = Astro.props;
+const cfg = BACKGROUNDS[name] ?? {};
+const opacity = cfg.opacity ?? 0.45;
+const position = cfg.position ?? 'center';
+const exts = ['webp', 'avif', 'jpg', 'jpeg', 'png'];
+const dir = path.join(process.cwd(), 'public', 'images', 'hatterek');
+const file = exts.map((e) => `${name}.${e}`).find((f) => fs.existsSync(path.join(dir, f)));
+// csak fejlesztői módban (npm run dev) kerül az oldalba, és csak ?hatterek paraméterrel látszik
+const showSlot = !file && import.meta.env.DEV;
+---
+
+{file && (
+  <div class="section-bg-img pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <img src={`/images/hatterek/${file}`} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" style={`opacity:${opacity};object-position:${position}`} />
+    <div class="absolute inset-0 bg-gradient-to-b from-base via-base/55 to-base"></div>
+  </div>
+)}
+{showSlot && (
+  <div class="bg-slot pointer-events-none absolute inset-0 -z-10 hidden border-2 border-dashed border-accent/40" aria-hidden="true">
+    <script is:inline>if (location.search.includes('hatterek')) document.querySelectorAll('.bg-slot').forEach((el) => el.classList.remove('hidden'));</script>
+    <span class="absolute top-3 left-3 rounded-md bg-base/90 px-2 py-1 font-mono text-[11px] text-accent-soft">
+      Háttérkép helye: public/images/hatterek/{name}.webp
+    </span>
+  </div>
+)}

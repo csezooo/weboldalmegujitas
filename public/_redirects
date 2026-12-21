@@ -1,0 +1,13 @@
+# Cloudflare Pages átirányítások (forrás  cél  kód)
+# A régi, perjel nélküli címek a Cloudflare-en automatikusan a perjeles változatra mennek.
+# A blog megváltozott címeit a build végén a WeboldaltMost kit írja ide (wm-blog blokk).
+
+# Rövid, könnyen megjegyezhető linkek (pl. hirdetésekhez)
+/audit  /arajanlatkeres/  301
+/arajanlat  /arajanlatkeres/  301
+/ingyenes-weboldal-audit/  /arajanlatkeres/  301
+
+# Megszűnt szolgáltatásoldalak (a tartalmuk a weboldal megújítás része)
+/szolgaltatasok/weboldal-gyorsitas/  /szolgaltatasok/  301
+/szolgaltatasok/technikai-seo/  /szolgaltatasok/  301
+/szolgaltatasok/online-idopontfoglalas/  /szolgaltatasok/  301

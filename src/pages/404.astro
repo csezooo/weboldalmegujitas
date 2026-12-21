@@ -1,25 +1,33 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/ui/Icon.astro';
+import { NOT_FOUND as N } from '../content/pages';
 ---
 
-<Layout title="Az oldal nem található | Weboldalmegújítás">
-  <section class="flex min-h-[70vh] items-center bg-base py-40">
-    <div class="mx-auto max-w-xl px-6 text-center">
-      <span class="text-xs font-semibold uppercase tracking-wider text-accent">404</span>
-      <h1 class="mt-3 text-4xl font-bold text-white md:text-5xl">Ez az oldal nem található</h1>
-      <p class="mt-5 text-muted">
-        Úgy tűnik, ez az oldal nem létezik, vagy elköltözött. Nézd meg a főoldalunkat, vagy
-        vedd fel velünk a kapcsolatot.
-      </p>
-
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-        <a href="/" class="rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 ease-out hover:shadow-[0_0_25px_5px_rgba(255,77,46,0.35)]">
-          Vissza a főoldalra
-        </a>
-        <a href="/kapcsolat" class="rounded-full border border-line px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:border-white/40">
-          Kapcsolat
-        </a>
+<Layout title="Az oldal nem található (404)" description="A keresett oldal nem található. Innen folytathatod a böngészést." path="/404/" notFound>
+  <section class="relative overflow-hidden pt-36 pb-28 md:pt-44">
+    <div class="glow-blob top-0 left-1/2 h-[30rem] w-[40rem] -translate-x-1/2 opacity-60"></div>
+    <div class="container-x relative max-w-3xl text-center">
+      <p class="glitch select-none text-[7rem] font-extrabold leading-none tracking-tighter text-gradient sm:text-[11rem]" data-text="404" aria-hidden="true">404</p>
+      <h1 class="mt-4 text-3xl font-bold text-white md:text-4xl">{N.title}</h1>
+      <p class="mx-auto mt-5 max-w-xl text-muted">{N.text}</p>
+      <div class="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {N.links.map((l) => (
+          <a href={l.href} class="group card card-hover flex items-center gap-3 p-4 text-left">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent"><Icon name={l.icon} class="h-5 w-5" /></span>
+            <span class="font-medium text-white">{l.label}</span>
+          </a>
+        ))}
       </div>
+      <a href="/arajanlatkeres/" class="btn-primary mt-10">Díjmentes árajánlat<Icon name="arrow-right" class="h-4 w-4" /></a>
     </div>
   </section>
 </Layout>
+
+<style>
+  .glitch { position: relative; display: inline-block; }
+  .glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; background: inherit; -webkit-background-clip: text; background-clip: text; }
+  .glitch::before { animation: glitch 3s infinite steps(1); clip-path: inset(0 0 60% 0); transform: translateX(-3px); opacity: 0.7; }
+  .glitch::after { animation: glitch 2.4s infinite steps(1) reverse; clip-path: inset(55% 0 0 0); transform: translateX(3px); opacity: 0.7; }
+  @keyframes glitch { 0%, 90%, 100% { transform: none; } 92% { transform: translateX(-6px); } 95% { transform: translateX(5px); } }
+</style>

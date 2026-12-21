@@ -1,0 +1,73 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import Icon from '../components/ui/Icon.astro';
+import StatsBand from '../components/sections/StatsBand.astro';
+import { REVIEWS_PAGE as R } from '../content/pages';
+import { PROJECTS } from '../content/projects';
+import { HOME } from '../content/home';
+import { SITE } from '../content/site';
+
+const path = '/velemenyek/';
+const crumbs = [{ name: 'Vélemények és eredmények', href: path }];
+const quotes = PROJECTS.map((p) => ({ p, quote: p.blocks.find((b) => b.type === 'quote') as { quote: string } | undefined })).filter((x) => x.quote);
+---
+
+<Layout title={R.seo.title} description={R.seo.description} path={path} breadcrumbs={crumbs} cta={{ title: 'Neked is elkelne egy hasonló megújítás?' }}>
+  <PageHero eyebrow={R.hero.eyebrow} title={R.hero.title} highlight={R.hero.highlight} lead={R.hero.lead} breadcrumbs={crumbs} center />
+
+  <section class="py-20"><div class="container-x"><StatsBand stats={HOME.stats} /></div></section>
+
+  {R.testimonials.length > 0 && (
+    <section class="border-y border-line bg-surface/30 py-24">
+      <div class="container-x">
+        <SectionHeading eyebrow="Ügyfeleink mondták" title="Vélemények" />
+        <div class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {R.testimonials.map((t) => (
+            <figure class="card flex flex-col p-7" data-reveal>
+              <Icon name="quote" class="h-8 w-8 text-accent" />
+              <blockquote class="mt-4 flex-1 leading-relaxed text-white/90">„{t.text}”</blockquote>
+              <figcaption class="mt-6 border-t border-line pt-4 text-sm"><span class="font-semibold text-white">{t.name}</span>{t.company && <span class="text-muted"> · {t.company}</span>}{t.source && <span class="block text-xs text-muted">{t.source}</span>}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="py-24">
+    <div class="container-x">
+      <SectionHeading eyebrow="Eredmények projektenként" title="Mit értünk el ügyfeleinknél?" lead="Minden számot a részletes esettanulmány támaszt alá." />
+      <div class="mt-14 space-y-6">
+        {quotes.map(({ p, quote }, i) => (
+          <a href={`/munkaink/${p.slug}/`} class="group card card-hover grid gap-6 p-7 md:grid-cols-[1fr_1.4fr] md:p-9" data-reveal style={`--reveal-delay:${Math.min(i, 3) * 60}ms`}>
+            <div>
+              <p class="text-xs font-semibold tracking-[0.16em] text-accent uppercase">{p.industry}</p>
+              <h2 class="mt-2 text-2xl font-bold text-white">{p.name}</h2>
+              <div class="mt-5 flex flex-wrap gap-3">
+                {p.stats.slice(0, 3).map((s) => <span class="rounded-xl border border-line bg-base/70 px-3 py-2 text-sm"><b class="text-accent-soft">{s.value.toLocaleString('hu-HU')}{s.suffix}</b> <span class="text-muted">{s.label}</span></span>)}
+              </div>
+            </div>
+            <div class="flex flex-col justify-between gap-5">
+              <blockquote class="border-l-2 border-accent pl-5 leading-relaxed text-white/90">„{quote!.quote}”</blockquote>
+              <span class="inline-flex items-center gap-2 text-sm font-medium text-accent-soft">Teljes esettanulmány<Icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-surface/30 py-20">
+    <div class="container-x flex flex-col items-center gap-5 text-center" data-reveal>
+      <h2 class="text-2xl font-bold text-white">Dolgoztunk már együtt?</h2>
+      <p class="max-w-lg text-muted">Örülünk minden visszajelzésnek – a véleményeddel más vállalkozóknak is segítesz a döntésben.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        {SITE.social.googleReviews && <a href={SITE.social.googleReviews} target="_blank" rel="noopener" class="btn-primary"><Icon name="star" class="h-4 w-4" />Értékelés a Google-ön</a>}
+        <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" class="btn-ghost"><Icon name="facebook" class="h-4 w-4" />Ajánlás a Facebookon</a>
+      </div>
+    </div>
+  </section>
+
+</Layout>

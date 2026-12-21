@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import SectionBg from '../components/ui/SectionBg.astro';
+import Icon from '../components/ui/Icon.astro';
+import ProcessTimeline from '../components/sections/ProcessTimeline.astro';
+import { PROCESS_PAGE as P } from '../content/pages';
+import ProjectTracker from '../components/graphics/ProjectTracker.astro';
+import { PRIMARY_CTA } from '../content/site';
+import { howToNode } from '../lib/seo';
+
+const path = '/folyamat/';
+const crumbs = [{ name: 'Így dolgozunk', href: path }];
+const schema = [howToNode(path, 'A weboldal megújítás folyamata', P.seo.description, P.steps)];
+---
+
+<Layout title={P.seo.title} description={P.seo.description} path={path} breadcrumbs={crumbs} schema={schema} cta={{ title: 'Indulhat az első lépés?', text: 'Kérj árajánlatot – 24 órán belül elküldjük a megújított weboldalad első tervezetét, ingyen és kötelezettség nélkül.' }}>
+  <PageHero eyebrow={P.hero.eyebrow} title={P.hero.title} highlight={P.hero.highlight} lead={P.hero.lead} breadcrumbs={crumbs} primary={PRIMARY_CTA}>
+    <ProjectTracker />
+  </PageHero>
+
+  <section class="py-24">
+    <div class="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr]">
+      <SectionHeading eyebrow="Lépésről lépésre" title="Az ajánlatkéréstől a hosszú távú támogatásig" lead="Minden lépésnél tudod, mi történik, és mi a következő." align="left" class="lg:sticky lg:top-28 lg:self-start" />
+      <ProcessTimeline steps={P.steps} />
+    </div>
+  </section>
+
+  <section class="relative isolate overflow-hidden border-y border-line bg-surface/30 py-24">
+    <SectionBg name="folyamat-igeretek" />
+    <div class="container-x">
+      <SectionHeading eyebrow="Amit garantálunk" title="Négy ígéret minden projektben" />
+      <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {P.promises.map((p, i) => (
+          <div class="card p-6" data-reveal style={`--reveal-delay:${i * 60}ms`}>
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-accent/10 text-accent"><Icon name={p.icon} class="h-5 w-5" /></span>
+            <h3 class="mt-5 font-semibold text-white">{p.title}</h3>
+            <p class="mt-2 text-sm text-muted">{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</Layout>

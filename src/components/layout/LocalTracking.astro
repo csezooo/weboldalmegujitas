@@ -1,0 +1,163 @@
+---
+/**
+ * Helyi mérőkódok (GTM / GA4 / Meta Pixel / Clarity) saját sütisávval.
+ * Csak akkor kerül az oldalra, ha a src/wm.config.ts TRACKING részében van kitöltött azonosító.
+ * A kódok KIZÁRÓLAG hozzájárulás után töltődnek be. A korábbi oldal döntéseit (cookie-consent) is felismeri.
+ */
+import { TRACKING } from '../../wm.config';
+
+const cfg = {
+  gtm: TRACKING.gtmId.trim(),
+  ga4: TRACKING.ga4Id.trim(),
+  pixel: TRACKING.metaPixelId.trim(),
+  clarity: TRACKING.clarityId.trim(),
+};
+const hasAnalytics = Boolean(cfg.gtm || cfg.ga4 || cfg.clarity);
+const hasMarketing = Boolean(cfg.pixel || cfg.gtm);
+---
+
+<div id="consent" class="consent fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-xl sm:inset-x-auto sm:left-5 sm:bottom-5" role="dialog" aria-modal="false" aria-labelledby="consent-title" hidden>
+  <div class="rounded-3xl border border-line bg-surface/95 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+    <p id="consent-title" class="flex items-center gap-2 text-[1rem] font-semibold text-white">
+      <span aria-hidden="true">🍪</span> Sütik és mérés
+    </p>
+    <p class="mt-2 text-sm leading-relaxed text-muted">
+      A weboldal működéséhez szükséges sütik mindig aktívak. Hozzájárulásoddal statisztikai és marketing sütiket is használunk, hogy jobb élményt és releváns hirdetéseket mutassunk.
+      Részletek a <a href="/suti-tajekoztato/" class="text-accent hover:underline">süti tájékoztatóban</a>.
+    </p>
+
+    <div id="consent-prefs" class="mt-4 space-y-2" hidden>
+      <label class="flex items-center justify-between gap-4 rounded-xl border border-line bg-base/60 px-4 py-3 text-sm">
+        <span><span class="font-medium text-white">Szükséges</span><span class="block text-xs text-muted">A weboldal alapvető működéséhez.</span></span>
+        <input type="checkbox" checked disabled class="h-4 w-4 accent-[#ff4d2e]" />
+      </label>
+      {hasAnalytics && (
+        <label class="flex items-center justify-between gap-4 rounded-xl border border-line bg-base/60 px-4 py-3 text-sm">
+          <span><span class="font-medium text-white">Statisztika</span><span class="block text-xs text-muted">Látogatottság mérése (pl. Google Analytics, Clarity).</span></span>
+          <input type="checkbox" data-consent="analytics" class="h-4 w-4 accent-[#ff4d2e]" />
+        </label>
+      )}
+      {hasMarketing && (
+        <label class="flex items-center justify-between gap-4 rounded-xl border border-line bg-base/60 px-4 py-3 text-sm">
+          <span><span class="font-medium text-white">Marketing</span><span class="block text-xs text-muted">Hirdetések mérése és személyre szabása (pl. Meta Pixel).</span></span>
+          <input type="checkbox" data-consent="marketing" class="h-4 w-4 accent-[#ff4d2e]" />
+        </label>
+      )}
+    </div>
+
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="button" data-consent-action="accept" class="btn-primary btn-sm flex-1">Elfogadom</button>
+      <button type="button" data-consent-action="reject" class="btn-ghost btn-sm flex-1">Csak a szükségesek</button>
+      <button type="button" data-consent-action="prefs" class="btn-ghost btn-sm w-full sm:w-auto">Beállítások</button>
+      <button type="button" data-consent-action="save" class="btn-ghost btn-sm w-full" hidden>Kiválasztottak mentése</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ cfg }}>
+  (function () {
+    var KEY = 'cookie-consent';
+    var box = document.getElementById('consent');
+    var prefs = document.getElementById('consent-prefs');
+    var saveBtn = box.querySelector('[data-consent-action="save"]');
+    var prefsBtn = box.querySelector('[data-consent-action="prefs"]');
+    var loaded = {};
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    window.gtag = window.gtag || gtag;
+    // Google Consent Mode v2 – alapból minden tiltva
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+
+    function read() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (!raw) return null;
+        if (raw === 'accepted') return { analytics: true, marketing: true };
+        if (raw === 'rejected') return { analytics: false, marketing: false };
+        return JSON.parse(raw);
+      } catch (e) { return null; }
+    }
+    function write(c) { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, analytics: !!c.analytics, marketing: !!c.marketing, t: Date.now() })); } catch (e) {} }
+    function inject(src, attrs) {
+      var s = document.createElement('script');
+      s.async = true; s.src = src;
+      if (attrs) for (var k in attrs) s.setAttribute(k, attrs[k]);
+      document.head.appendChild(s);
+    }
+
+    function apply(c) {
+      gtag('consent', 'update', {
+        analytics_storage: c.analytics ? 'granted' : 'denied',
+        ad_storage: c.marketing ? 'granted' : 'denied',
+        ad_user_data: c.marketing ? 'granted' : 'denied',
+        ad_personalization: c.marketing ? 'granted' : 'denied',
+      });
+      if (cfg.gtm && (c.analytics || c.marketing) && !loaded.gtm) {
+        loaded.gtm = 1;
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        inject('https://www.googletagmanager.com/gtm.js?id=' + cfg.gtm);
+      }
+      if (cfg.ga4 && c.analytics && !loaded.ga4) {
+        loaded.ga4 = 1;
+        inject('https://www.googletagmanager.com/gtag/js?id=' + cfg.ga4);
+        gtag('js', new Date());
+        gtag('config', cfg.ga4, { anonymize_ip: true });
+      }
+      if (cfg.clarity && c.analytics && !loaded.clarity) {
+        loaded.clarity = 1;
+        window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+        inject('https://www.clarity.ms/tag/' + cfg.clarity);
+      }
+      if (cfg.pixel && c.marketing && !loaded.pixel) {
+        loaded.pixel = 1;
+        !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; }(window, document);
+        inject('https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', cfg.pixel);
+        window.fbq('track', 'PageView');
+      }
+    }
+
+    function show(withPrefs) {
+      box.hidden = false;
+      var c = read() || {};
+      box.querySelectorAll('[data-consent]').forEach(function (i) { i.checked = !!c[i.getAttribute('data-consent')]; });
+      togglePrefs(!!withPrefs);
+    }
+    function hide() { box.hidden = true; }
+    function togglePrefs(on) { prefs.hidden = !on; saveBtn.hidden = !on; prefsBtn.hidden = on; }
+
+    box.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-consent-action]');
+      if (!btn) return;
+      var a = btn.getAttribute('data-consent-action');
+      if (a === 'prefs') return togglePrefs(true);
+      var c = a === 'accept' ? { analytics: true, marketing: true }
+        : a === 'reject' ? { analytics: false, marketing: false }
+        : { analytics: !!(box.querySelector('[data-consent="analytics"]') || {}).checked, marketing: !!(box.querySelector('[data-consent="marketing"]') || {}).checked };
+      write(c); apply(c); hide();
+      if (a !== 'accept' && (loaded.gtm || loaded.pixel || loaded.ga4)) location.reload();
+    });
+
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest('[data-local-consent], a[href="#suti-beallitasok"]');
+      if (!link) return;
+      e.preventDefault();
+      show(true);
+    });
+
+    // Konverziók: sikeres űrlap / foglalás → GTM dataLayer + Meta Pixel
+    window.addEventListener('wm:form', function (ev) {
+      var id = ev.detail && ev.detail.form;
+      window.dataLayer.push({ event: 'wm_form_submit', form_id: id });
+      if (window.fbq && loaded.pixel) window.fbq('track', id === 'chat' ? 'Contact' : 'Lead');
+    });
+    window.addEventListener('wm:booking', function (ev) {
+      var step = ev.detail && ev.detail.step;
+      window.dataLayer.push({ event: 'wm_booking', step: step });
+      if (step === 'submit' && window.fbq && loaded.pixel) window.fbq('track', 'Schedule');
+    });
+
+    var saved = read();
+    if (saved) apply(saved); else show(false);
+  })();
+</script>

@@ -1,0 +1,60 @@
+---
+/** „24 óra alatt az első tervezet” – összekötött lépéskártyák időcsíkkal. Szövegek: src/content/home.ts → promise */
+import { HOME } from '../../content/home';
+import Icon from '../ui/Icon.astro';
+const p = HOME.promise;
+---
+
+<div class="promise">
+  <div class="mx-auto max-w-3xl text-center" data-reveal>
+    <p class="eyebrow">{p.eyebrow}</p>
+    <h2 class="mt-3 text-3xl font-bold leading-tight tracking-tight text-white md:text-4xl lg:text-[2.75rem]">{p.title}</h2>
+    <p class="mt-5 text-[1rem] leading-relaxed text-muted md:text-lg">{p.lead}</p>
+  </div>
+
+  <div class="promise-track relative mt-16" data-reveal>
+    <!-- Időcsík -->
+    <div class="relative mb-8 hidden h-12 items-center lg:flex" aria-hidden="true">
+      <div class="absolute inset-x-[12.5%] top-1/2 h-1 -translate-y-1/2 rounded-full bg-line"></div>
+      <div class="promise-fill absolute left-[12.5%] top-1/2 h-1 -translate-y-1/2 rounded-full bg-gradient-to-r from-accent-soft to-accent shadow-[0_0_18px_rgba(255,77,46,0.7)]"></div>
+      <div class="grid w-full grid-cols-4">
+        {p.steps.map((s, i) => (
+          <div class="flex justify-center">
+            <span class:list={['promise-dot relative z-10 rounded-full border px-3 py-1 font-mono text-xs font-semibold', i === 3 ? 'border-accent bg-accent text-white' : 'border-line bg-base text-white/80']} style={`--d:${i * 0.55}s`}>{s.time}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <ol class="grid gap-4 lg:grid-cols-4">
+      {p.steps.map((s, i) => (
+        <li class:list={['promise-card group relative flex flex-col rounded-2xl border p-6 transition-all duration-500', i === 3 ? 'border-accent bg-accent text-white shadow-[0_30px_70px_-25px_rgba(255,77,46,0.7)]' : 'border-line bg-surface hover:border-accent/40']} style={`--reveal-delay:${i * 90}ms`}>
+          <div class="flex items-center justify-between">
+            <span class:list={['flex h-12 w-12 items-center justify-center rounded-xl', i === 3 ? 'bg-white/15 text-white' : 'border border-accent/30 bg-accent/10 text-accent']}><Icon name={s.icon} class="h-5 w-5" /></span>
+            <span class:list={['font-mono text-xs font-semibold lg:hidden', i === 3 ? 'text-white' : 'text-accent']}>{s.time}</span>
+            <span class:list={['hidden font-mono text-xs lg:block', i === 3 ? 'text-white/70' : 'text-muted']}>0{i + 1}</span>
+          </div>
+          <h3 class="mt-5 text-lg font-bold">{s.title}</h3>
+          <p class:list={['mt-2 text-sm leading-relaxed', i === 3 ? 'text-white/90' : 'text-muted']}>{s.text}</p>
+          {i < 3 && (
+            <span class="absolute top-1/2 -right-5 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-accent text-white lg:flex" aria-hidden="true">
+              <Icon name="chevron-right" class="h-4 w-4" strokeWidth={3} />
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="mt-12 flex flex-col items-center gap-4 text-center" data-reveal>
+    <a href={p.cta.href} class="btn-primary">{p.cta.label}<Icon name="arrow-right" class="h-4 w-4" /></a>
+    <p class="flex items-center gap-2 text-sm text-muted"><Icon name="shield-check" class="h-4 w-4 text-success" />{p.note}</p>
+  </div>
+</div>
+
+<style>
+  .promise-fill { width: 0; transition: width 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s; }
+  .promise-track.is-visible .promise-fill { width: 75%; }
+  .promise-dot { transition: transform 0.4s, box-shadow 0.4s; transition-delay: var(--d); }
+  .promise-track.is-visible .promise-dot { box-shadow: 0 0 0 4px rgb(255 77 46 / 0.15); }
+</style>
