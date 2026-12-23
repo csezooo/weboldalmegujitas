@@ -44,7 +44,7 @@ const schema = [serviceNode({ path, name: 'Weboldal megújítás', description: 
   </section>
 
   <!-- 2. lehetőség: díjmentes megújítás havidíjjal -->
-  <section id="havidijas" class="relative isolate scroll-mt-24 overflow-hidden border-y border-line bg-surface/30 py-24">
+  <section id="havidijas" class="relative isolate scroll-mt-24 overflow-clip border-y border-line bg-surface/30 py-24">
     <SectionBg name="arak-ket-ut" />
     <div class="container-x relative"><PricingMonthly /></div>
   </section>
@@ -54,7 +54,7 @@ const schema = [serviceNode({ path, name: 'Weboldal megújítás', description: 
     <div class="container-x"><CostCompare /></div>
   </section>
 
-  <section class="relative isolate overflow-hidden border-y border-line bg-surface/30 py-24">
+  <section class="relative isolate overflow-clip border-y border-line bg-surface/30 py-24">
     <SectionBg name="arak-tenyezok" />
     <div class="container-x">
       <SectionHeading title={P.factors.title} lead={P.factors.lead} />
@@ -88,8 +88,8 @@ const schema = [serviceNode({ path, name: 'Weboldal megújítás', description: 
   </section>
 
   <section class="border-t border-line bg-surface/30 py-24">
-    <div class="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr]">
-      <SectionHeading eyebrow="GYIK" title="Kérdések az árról és a határidőről" align="left" />
+    <div class="container-x grid items-start gap-14 lg:grid-cols-[1fr_1.4fr]">
+      <div class="lg:sticky lg:top-28"><SectionHeading eyebrow="GYIK" title="Kérdések az árról és a határidőről" align="left" /></div>
       <FaqList items={faq} openFirst />
     </div>
   </section>

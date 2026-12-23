@@ -14,17 +14,22 @@ const e = HOME.explainer;
 const tones = ['keep', 'drop', 'add'] as const;
 const marks = { keep: 'check', drop: 'x', add: 'plus' } as const;
 
-/** Kiemelések a maketten: [tab, bal%, felső%, szél%, mag%, felirat, felirat helye] */
-const boxes: [number, number, number, number, number, string, 'top' | 'bottom' | 'inside'][] = [
-  [0, 2, 21, 22, 50, 'Aloldalak és URL-ek', 'bottom'],
-  [0, 48, 29, 50, 32, 'Tartalmak és szövegek', 'bottom'],
-  [0, 2, 1, 40, 12, 'Márkanév és cégadatok', 'bottom'],
-  [1, 0, 0, 100, 19, 'Elavult dizájn, villogó elemek', 'bottom'],
-  [1, 26, 29, 23, 30, 'Hibás képek', 'bottom'],
-  [1, 0, 93, 100, 7, 'Régi technika · 4,8 mp betöltés', 'top'],
-  [2, 3, 59, 33, 9, 'Cselekvésre ösztönző gombok', 'bottom'],
-  [2, 84, 1.5, 15, 7, 'Ajánlatkérés mindenhol', 'bottom'],
-  [2, 3, 76, 94, 19, 'Átlátható szolgáltatás-blokkok', 'top'],
+/**
+ * Kiemelések a maketten: [tab, makett-elem (CSS szelektor), felirat, felirat helye, felirat igazítása, tartalék pozíció bal/felső/szél/mag %]
+ * A keret a böngészőben a makett valódi eleméhez igazodik (betűtípustól, sortöréstől függetlenül);
+ * a % értékek csak JavaScript nélkül érvényesek.
+ */
+type Box = [number, string, string, 'top' | 'bottom', 'l' | 'r', [number, number, number, number]];
+const boxes: Box[] = [
+  [0, '.exp-old .old-side', 'Aloldalak és URL-ek', 'bottom', 'l', [2, 21, 22, 50]],
+  [0, '.exp-old .old-row .old-text', 'Tartalmak és szövegek', 'bottom', 'r', [48, 29, 50, 32]],
+  [0, '.exp-old .old-logo', 'Márkanév és arculat', 'bottom', 'l', [2, 1, 40, 12]],
+  [1, '.exp-old .old-top', 'Elavult dizájn, villogó elemek', 'bottom', 'l', [0, 0, 100, 19]],
+  [1, '.exp-old .old-img', 'Hibás képek', 'bottom', 'l', [26, 29, 23, 30]],
+  [1, '.exp-old .old-foot', 'Régi technika · 4,8 mp betöltés', 'top', 'l', [0, 93, 100, 7]],
+  [2, '.exp-new .n-btns', 'Cselekvésre ösztönző gombok', 'bottom', 'l', [3, 59, 33, 9]],
+  [2, '.exp-new .n-cta', 'Ajánlatkérés mindenhol', 'bottom', 'r', [84, 1.5, 15, 7]],
+  [2, '.exp-new .n-features > *', 'Átlátható szolgáltatás-blokkok', 'top', 'r', [3, 76, 94, 19]],
 ];
 ---
 
@@ -95,15 +100,15 @@ const boxes: [number, number, number, number, number, string, 'top' | 'bottom' |
       <BrowserFrame url="kovacsestarsa.hu" aspect="16 / 10">
         <div class="exp-layer exp-old absolute inset-0"><MockSite variant="old" /></div>
         <div class="exp-layer exp-new absolute inset-0"><MockSite variant="new" /></div>
-        {boxes.map(([t, l, tp, w, h, label, pos]) => (
-          <div class:list={['exp-box absolute', `tone-box-${tones[t]}`]} data-tab={t} style={`left:${l}%;top:${tp}%;width:${w}%;height:${h}%`}>
-            <span class:list={['exp-label absolute left-2 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-lg sm:text-[11px]', pos === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5']}>{label}</span>
+        {boxes.map(([t, anchor, label, pos, align, [l, tp, w, h]]) => (
+          <div class:list={['exp-box absolute', `tone-box-${tones[t]}`]} data-tab={t} data-anchor={anchor} data-pos={pos} style={`left:${l}%;top:${tp}%;width:${w}%;height:${h}%`}>
+            <span class:list={['exp-label absolute whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-lg sm:text-[11px]', pos === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5', align === 'r' ? 'right-2' : 'left-2']}>{label}</span>
           </div>
         ))}
         <div class="exp-badge absolute top-[24%] right-[3%] rounded-xl bg-white px-3 py-2 text-[10px] font-bold text-[#1c2a39] shadow-xl sm:text-xs" data-tab="0">
           <span class="text-[#16a34a]">Google #3</span> – a helyezés megmarad
         </div>
-        <div class="exp-badge absolute top-[16%] right-[4%] flex items-center gap-2 rounded-xl bg-base px-3 py-2 text-[10px] font-semibold text-white shadow-xl sm:text-xs" data-tab="2">
+        <div class="exp-badge absolute top-[63%] right-[4%] flex items-center gap-2 rounded-xl bg-base px-3 py-2 text-[10px] font-semibold text-white shadow-xl sm:text-xs" data-tab="2">
           <span class="h-2 w-2 rounded-full bg-success"></span>0,8 mp · PageSpeed 98
         </div>
         <div class="exp-badge absolute top-[44%] right-[2%] rounded-xl bg-accent px-3 py-2 text-[10px] font-semibold text-white shadow-xl sm:text-xs" data-tab="2">+ Online foglalás · Schema.org</div>
@@ -175,6 +180,32 @@ const boxes: [number, number, number, number, number, string, 'top' | 'bottom' |
       t.querySelector('.exp-progress')?.addEventListener('animationend', () => { if (!root.classList.contains('is-paused')) set(current + 1); });
     });
     if (reduce) root.classList.add('is-paused');
+
+    // a kiemelő keretek a makett valódi elemeihez igazodnak
+    const stage = root.querySelector<HTMLElement>('#exp-stage');
+    const place = () => {
+      root.querySelectorAll<HTMLElement>('.exp-box[data-anchor]').forEach((box) => {
+        const parent = box.offsetParent as HTMLElement | null;
+        // több találat esetén (pl. „> *”) a közös befoglaló téglalap számít
+        const els = Array.from(stage?.querySelectorAll<HTMLElement>(box.dataset.anchor!) ?? []);
+        if (!parent || !els.length) return;
+        const pr = parent.getBoundingClientRect();
+        const rs = els.map((e) => e.getBoundingClientRect());
+        const r = { left: Math.min(...rs.map((x) => x.left)), top: Math.min(...rs.map((x) => x.top)), right: Math.max(...rs.map((x) => x.right)), bottom: Math.max(...rs.map((x) => x.bottom)), width: 1 };
+        r.width = r.right - r.left;
+        if (!pr.width || !r.width) return;
+        const pad = 5;
+        const left = Math.max(0, r.left - pr.left - pad);
+        const top = Math.max(0, r.top - pr.top - pad);
+        const right = Math.min(pr.width, r.right - pr.left + pad);
+        const bottom = Math.min(pr.height, r.bottom - pr.top + pad);
+        Object.assign(box.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+      });
+    };
+    place();
+    document.fonts?.ready.then(place);
+    window.addEventListener('load', place);
+    if (stage && 'ResizeObserver' in window) new ResizeObserver(place).observe(stage);
     // csak akkor indul a lapozás, ha látható
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting && !started) { started = true; root.classList.add('is-running'); set(0); } });

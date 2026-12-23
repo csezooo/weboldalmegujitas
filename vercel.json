@@ -7,6 +7,17 @@
   "cleanUrls": false,
   "redirects": [
     {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.weboldalmegujitas.hu"
+        }
+      ],
+      "destination": "https://weboldalmegujitas.hu/:path",
+      "permanent": true
+    },
+    {
       "source": "/audit",
       "destination": "/arajanlatkeres/",
       "permanent": true

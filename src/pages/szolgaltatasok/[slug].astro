@@ -50,7 +50,7 @@ const schema = [
   </section>
 
   <!-- Jelek – interaktív makettel -->
-  <section class="relative isolate overflow-hidden border-y border-line bg-surface/30 py-24">
+  <section class="relative isolate overflow-clip border-y border-line bg-surface/30 py-24">
     <SectionBg name={`szolgaltatas-${s.slug}-jelek`} />
     <div class="container-x relative">
       <SymptomStage variant={s.slug === 'webshop-megujitas' ? 'shop' : 'wp'} title={s.signs.title} lead={s.signs.lead} items={s.signs.items} />
@@ -58,7 +58,7 @@ const schema = [
   </section>
 
   <!-- Mit tartalmaz -->
-  <section class="relative isolate overflow-hidden py-24">
+  <section class="relative isolate overflow-clip py-24">
     <SectionBg name={`szolgaltatas-${s.slug}-tartalom`} />
     <div class="container-x">
       <SectionHeading eyebrow="Mit kapsz?" title={s.includes.title} lead={s.includes.lead} />
@@ -99,8 +99,8 @@ const schema = [
 
   <!-- GYIK -->
   <section class="border-y border-line bg-surface/30 py-24">
-    <div class="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr]">
-      <SectionHeading eyebrow="GYIK" title={`Gyakori kérdések – ${s.name.toLowerCase()}`} align="left" />
+    <div class="container-x grid items-start gap-14 lg:grid-cols-[1fr_1.4fr]">
+      <div class="lg:sticky lg:top-28"><SectionHeading eyebrow="GYIK" title={`Gyakori kérdések – ${s.name.toLowerCase()}`} align="left" /></div>
       <FaqList items={s.faq} openFirst />
     </div>
   </section>

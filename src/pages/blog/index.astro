@@ -16,7 +16,7 @@ const [featured, ...rest] = blog.posts;
 <Layout title={`${blog.blog.title} – weboldal megújítás, SEO, sebesség`} description={blog.blog.description || SITE.description} path="/blog/" schemaMode="minimal" cta={{ title: 'Inkább megcsinálnád, mint olvasnál róla?', text: 'Kérj árajánlatot – 24 órán belül megmutatjuk, milyen lehet a megújított weboldalad.' }}>
   <BlogSeo slot="head" blog={blog} meta={false} />
 
-  <section class="relative overflow-hidden border-b border-line pt-32 pb-16 md:pt-40">
+  <section class="relative overflow-clip border-b border-line pt-32 pb-16 md:pt-40">
     <div class="glow-blob -top-40 -right-40 h-[32rem] w-[32rem] opacity-70"></div>
     <div class="container-x relative max-w-4xl text-center" data-reveal>
       <h1 class="text-4xl font-bold text-white md:text-6xl">{blog.blog.title}</h1>

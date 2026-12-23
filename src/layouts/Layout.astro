@@ -21,8 +21,13 @@ interface Props {
   /** Az oldal címe – a végére automatikusan kerül: „| Weboldalmegújítás” (ha belefér a 65 karakterbe) */
   title: string;
   description: string;
-  /** Canonical útvonal (alapból az aktuális) */
+  /** Az oldal útvonala (alapból az aktuális) – ebből lesz a canonical is */
   path?: string;
+  /**
+   * Egyedi canonical, ha ez az oldal egy MÁSIK oldal másolata / változata.
+   * Lehet útvonal ('/arak/') vagy teljes cím ('https://…'). Alapból: a saját címe a SITE.url domainnel.
+   */
+  canonical?: string;
   /** Megosztási kép (útvonal vagy teljes URL) */
   image?: string;
   imageAlt?: string;
@@ -60,10 +65,13 @@ const {
   bodyClass,
   dateModified,
   cta,
+  canonical: canonicalOverride,
 } = Astro.props;
 
 const normalizedPath = path === '/' ? '/' : path.replace(/\/?$/, '/');
-const canonical = abs(normalizedPath);
+const canonical = canonicalOverride
+  ? /^https?:\/\//.test(canonicalOverride) ? canonicalOverride : abs(canonicalOverride)
+  : abs(normalizedPath);
 // A márkanév csak akkor kerül a cím végére, ha így is belefér a Google által mutatott ~65 karakterbe
 const fullTitle = title.includes(SITE.titleSuffix) || title.length + SITE.titleSuffix.length + 3 > 65 ? title : `${title} | ${SITE.titleSuffix}`;
 const ogImage = abs(image);

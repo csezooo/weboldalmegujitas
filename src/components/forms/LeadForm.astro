@@ -1,7 +1,8 @@
 ---
 /**
  * Űrlap-burkoló: a WeboldaltMost <ContactForm>-ot rajzolja ki a src/wm.config.ts FORMS azonosítójával.
- * Ha az azonosító még üres, email-es tartalék doboz jelenik meg (az oldal így is használható).
+ * Ha a kapcsolati űrlap azonosítója üres, az árajánlatkérő űrlap jelenik meg helyette.
+ * Ha egyik sincs megadva, email-es tartalék doboz jelenik meg (az oldal így is használható).
  */
 import ContactForm from '@weboldaltmost/astro-kit/ContactForm.astro';
 import { FORMS } from '../../wm.config';
@@ -14,12 +15,13 @@ interface Props {
   /** A megerősítő oldal ezt kapja (?tipus=…) – más köszönő szöveget mutat */
   kind?: 'ajanlat' | 'kapcsolat' | 'hirlevel';
   submitLabel?: string;
-  /** Egysoros elrendezés (hírlevél) */
+  /** Egysoros elrendezés (jelenleg nem használt) */
   inline?: boolean;
   class?: string;
 }
 const { form, kind = 'ajanlat', submitLabel, inline = false, class: className } = Astro.props;
-const formId = FORMS[form].trim();
+// a kapcsolati űrlap helyett az árajánlatkérő is használható, ha külön kapcsolati űrlap nincs
+const formId = (FORMS[form].trim() || (form === 'kapcsolat' ? FORMS.ajanlatkeres.trim() : ''));
 const subject = encodeURIComponent(
   kind === 'hirlevel' ? 'Hírlevél feliratkozás' : kind === 'kapcsolat' ? 'Üzenet a weboldalról' : 'Árajánlatkérés – weboldal megújítás',
 );

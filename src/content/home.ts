@@ -225,8 +225,6 @@ export const HOME = {
       { label: 'Meglévő tartalmak', renew: 'Felhasználjuk és bővítjük', fresh: 'Nulláról íródnak' },
       { label: 'Átfutási idő', renew: 'Rövidebb', fresh: 'Hosszabb' },
       { label: 'Költség', renew: 'Jellemzően alacsonyabb', fresh: 'Magasabb' },
-      { label: 'Kockázat', renew: 'Kicsi, fokozatos', fresh: 'Nagyobb' },
-      { label: 'Modern megjelenés', renew: 'Igen', fresh: 'Igen' },
     ],
   },
 

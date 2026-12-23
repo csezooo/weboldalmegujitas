@@ -70,7 +70,7 @@ const schema = [
   </section>
 
   <!-- Kockázatok – interaktív állapotfigyelő -->
-  <section class="relative isolate overflow-hidden border-y border-line bg-surface/30 py-24">
+  <section class="relative isolate overflow-clip border-y border-line bg-surface/30 py-24">
     <SectionBg name="karbantartas-kockazatok" />
     <div class="container-x relative">
       <MaintenanceDecay />
@@ -96,7 +96,7 @@ const schema = [
   </section>
 
   <!-- Te csak szólsz -->
-  <section class="relative isolate overflow-hidden border-y border-line bg-surface/30 py-24">
+  <section class="relative isolate overflow-clip border-y border-line bg-surface/30 py-24">
     <SectionBg name="karbantartas-szolj" />
     <div class="container-x grid items-center gap-14 lg:grid-cols-2">
       <div data-reveal>
@@ -124,7 +124,7 @@ const schema = [
   </section>
 
   <!-- Érték + SLA -->
-  <section class="relative isolate overflow-hidden border-y border-line bg-surface/30 py-24">
+  <section class="relative isolate overflow-clip border-y border-line bg-surface/30 py-24">
     <SectionBg name="karbantartas-ertek" />
     <div class="container-x">
       <SectionHeading eyebrow={M.value.eyebrow} title={M.value.title} lead={M.value.lead} />
@@ -163,8 +163,8 @@ const schema = [
 
   <!-- GYIK -->
   <section class="border-t border-line bg-surface/30 py-24">
-    <div class="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr]">
-      <SectionHeading eyebrow="Gyakran ismételt kérdések" title="Amit érdemes tudnod" align="left" />
+    <div class="container-x grid items-start gap-14 lg:grid-cols-[1fr_1.4fr]">
+      <div class="lg:sticky lg:top-28"><SectionHeading eyebrow="Gyakran ismételt kérdések" title="Amit érdemes tudnod" align="left" /></div>
       <FaqList items={M.faq} openFirst />
     </div>
   </section>
